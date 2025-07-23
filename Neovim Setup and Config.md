@@ -1,4 +1,4 @@
-# Neovim Setup and Config <sup id="fnsrc1">[1](#fn1)</sup>
+# Neovim Setup and Config <sup><a name="fnsrc1">[1](#fn1)</a></sup>
 
 ## First Video
 
@@ -31,7 +31,7 @@ Configure Line Numbers in `init.lua`
 vim.cmd("set number")
 ```
 
-Configure tabs/spaces. This uses double brackets, `[[ ]]`,  to enable multi-line vimscript in lua. <sup id="fnsrc2">[2](#fn2)</sup>
+Configure tabs/spaces. This uses double brackets, `[[ ]]`,  to enable multi-line vimscript in lua. <sup><a name="fnsrc2">[2](#fn2)</a></sup>
 
 ```lua
 -- Configure Tabs
@@ -46,7 +46,7 @@ vim.cmd([[
 
 ### lazy.nvim Plugin Manager
 
-Install [lazy.nvim](https://lazy.folke.io/) by adding it to  to `init.lua` <sup id="fnsrc3">[3](#fn3)</sup>.
+Install [lazy.nvim](https://lazy.folke.io/) by adding it to  to `init.lua` <sup><a name="fnsrc3">[3](#fn3)</a></sup>.
 
 ```lua
 -- Bootstrap lazy.nvim
@@ -77,11 +77,11 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 ```
 
-Reload Neovim config and test with the `:Lazy` command <sup id="fnsrc4">[4](#fn4)</sup>.
+Reload Neovim config and test with the `:Lazy` command <sup><a name="fnsrc4">[4](#fn4)</a></sup>.
 
-Also run `:checkhealth lazy` and see what it says <sup id="fnsrc5">[5](#fn5)</sup>.
+Also run `:checkhealth lazy` and see what it says <sup><a name="fnsrc5">[5](#fn5)</a></sup>.
 
-Next, add the call to Lazy's `setup()` in a way that the entire config can be modularized into separate files in a plugins directory tree of files <sup id="fnsrc6">[6](#fn6)</sup>.
+Next, add the call to Lazy's `setup()` in a way that the entire config can be modularized into separate files in a plugins directory tree of files <sup><a name="fnsrc6">[6](#fn6)</a></sup>.
 
 ```lua
 require("lazy").setup("plugins")
@@ -181,7 +181,7 @@ return {
 ```
 
 
-### Telescope <sup id="fnsrc7">[7](#fn7)</sup>
+### Telescope <sup><a name="fnsrc7">[7](#fn7)</a></sup>
 
 [Telescope](https://github.com/nvim-telescope/telescope.nvim) is a fuzzy finder and file grepper plugin.
 
@@ -207,7 +207,7 @@ return {
 ```
 
 
-### Tree-sitter <sup id="fnsrc8">[8](#fn8)</sup>
+### Tree-sitter <sup><a name="fnsrc8">[8](#fn8)</a></sup>
 
 [Tree-sitter](https://github.com/tree-sitter/tree-sitter) for [Neovim](https://github.com/nvim-treesitter/nvim-treesitter) is an AST parser used for functionality such as highlighting and indentation.
 
@@ -255,7 +255,7 @@ return {
 The `:TSInstall` command can be used to install parsers on the fly.
 
 
-### Neo-tree <sup id="fnsrc9">[9](#fn9)</sup>
+### Neo-tree <sup><a name="fnsrc9">[9](#fn9)</a></sup>
 
 Create and open `neotree.lua` in nvim.
 
@@ -322,13 +322,13 @@ See [Mason LSP Install Triage](https://github.com/blitterated/dotfiles/wiki/Maso
 
 # Footnotes
 
-1. <span id="fn1" style="font-weight: bold">👣</span> [typecraft: Neovim for Newbs](https://www.youtube.com/playlist?list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn) [↩](#fnsrc1)
-1. <span id="fn2" style="font-weight: bold">👣</span> [Vim commands](https://neovim.io/doc/user/lua-guide.html#lua-guide-vim-commands) [↩](#fnsrc2)
-1. <span id="fn3" style="font-weight: bold">👣</span> [typecraft: From 0 to IDE in NEOVIM from scratch - EP 1 - lazy.nvim install](https://www.youtube.com/watch?v=zHTeCSVAFNY&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=1&t=455s) [↩](#fnsrc3)
-1. <span id="fn4" style="font-weight: bold">👣</span> [typecraft: A BEAUTIFUL neovim config with Lazy - EP 2 - Modular Configs](https://www.youtube.com/watch?v=4zyZ3sw_ulc&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=2&t=525s) [↩](#fnsrc4)
-1. <span id="fn5" style="font-weight: bold">👣</span> [Neovim Docs: checkhealth](https://neovim.io/doc/user/health.html) [↩](#fnsrc5)
-1. <span id="fn6" style="font-weight: bold">👣</span> [typecraft: A BEAUTIFUL neovim config with Lazy - EP 2 - Modular Configs](https://www.youtube.com/watch?v=4zyZ3sw_ulc&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=2&t=420s) [↩](#fnsrc6)
-1. <span id="fn7" style="font-weight: bold">👣</span> [typecraft: From 0 to IDE in NEOVIM from scratch - EP 1 - Telescope](https://www.youtube.com/watch?v=zHTeCSVAFNY&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=1&t=694s) [↩](#fnsrc7)
-1. <span id="fn8" style="font-weight: bold">👣</span> [typecraft: From 0 to IDE in NEOVIM from scratch - EP 1  - Tree-sitter](https://www.youtube.com/watch?v=zHTeCSVAFNY&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=1&t=901s) [↩](#fnsrc8)
-1. <span id="fn9" style="font-weight: bold">👣</span> [typecraft: A BEAUTIFUL neovim config with Lazy - EP 2 - Neo-tree](https://www.youtube.com/watch?v=4zyZ3sw_ulc&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=2&t=150s) [↩](#fnsrc9)
+1. <a name="fn1" style="font-weight: bold">👣</a> [typecraft: Neovim for Newbs](https://www.youtube.com/playlist?list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn) [↩](#fnsrc1)
+1. <a name="fn2" style="font-weight: bold">👣</a> [Vim commands](https://neovim.io/doc/user/lua-guide.html#lua-guide-vim-commands) [↩](#fnsrc2)
+1. <a name="fn3" style="font-weight: bold">👣</a> [typecraft: From 0 to IDE in NEOVIM from scratch - EP 1 - lazy.nvim install](https://www.youtube.com/watch?v=zHTeCSVAFNY&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=1&t=455s) [↩](#fnsrc3)
+1. <a name="fn4" style="font-weight: bold">👣</a> [typecraft: A BEAUTIFUL neovim config with Lazy - EP 2 - Modular Configs](https://www.youtube.com/watch?v=4zyZ3sw_ulc&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=2&t=525s) [↩](#fnsrc4)
+1. <a name="fn5" style="font-weight: bold">👣</a> [Neovim Docs: checkhealth](https://neovim.io/doc/user/health.html) [↩](#fnsrc5)
+1. <a name="fn6" style="font-weight: bold">👣</a> [typecraft: A BEAUTIFUL neovim config with Lazy - EP 2 - Modular Configs](https://www.youtube.com/watch?v=4zyZ3sw_ulc&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=2&t=420s) [↩](#fnsrc6)
+1. <a name="fn7" style="font-weight: bold">👣</a> [typecraft: From 0 to IDE in NEOVIM from scratch - EP 1 - Telescope](https://www.youtube.com/watch?v=zHTeCSVAFNY&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=1&t=694s) [↩](#fnsrc7)
+1. <a name="fn8" style="font-weight: bold">👣</a> [typecraft: From 0 to IDE in NEOVIM from scratch - EP 1  - Tree-sitter](https://www.youtube.com/watch?v=zHTeCSVAFNY&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=1&t=901s) [↩](#fnsrc8)
+1. <a name="fn9" style="font-weight: bold">👣</a> [typecraft: A BEAUTIFUL neovim config with Lazy - EP 2 - Neo-tree](https://www.youtube.com/watch?v=4zyZ3sw_ulc&list=PLsz00TDipIffreIaUNk64KxTIkQaGguqn&index=2&t=150s) [↩](#fnsrc9)
 
