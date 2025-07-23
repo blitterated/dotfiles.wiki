@@ -1,0 +1,1 @@
+These dotfiles were copied from my bare git repo under another GitHub account. I initially migrated to [Gnu Stow](https://www.gnu.org/software/stow/). I'm currently migrating over to [chezmoi](https://www.gnu.org/software/stow/) because I need support for  macOS, Linux, and Windows.
