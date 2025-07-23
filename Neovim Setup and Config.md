@@ -317,7 +317,7 @@ First Mason LSP Install Results
 Installed `npm` with `brew install npm` to fix `awk_ls`, `bashls`, and `vimls`.
 Installed `go` with `brew install go` to fix `sqls`.
 
-See [Mason LSP Install Triage](Mason%20LSP%20Install%20Triage.md) for details.
+See [Mason LSP Install Triage](https://github.com/blitterated/dotfiles/wiki/Mason-LSP-Install-Triage) for details.
 
 
 
