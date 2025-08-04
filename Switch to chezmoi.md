@@ -3,70 +3,9 @@
 I'm currently using Gnu Stow as a dotfile manager. It's good, but it's more of a binary link farm manager than a dotfile manager. The requirement for Perl isn't my cup of tea, either, There's too many good Rust utilities these days.
 
 
-## Table of Contents          <a id="toc" />
+## Commit and push local changes in the dotfiles repo
 
-* [Commit and push local changes in the dotfiles repo](#commit-push-local-repo)
-    * [Check on `git status`](#local-git-status)
-    * [Check the dates on modified and untracked files](#check-file-dates)
-* [Iterate towards replacing links with dotfiles](#iterate-replacement)
-    * [Search for links to the dotfiles repo from the home directory](#search-for-dotfile-links)
-    * [Get dotfile links into into a bash array](#dotfile-array)
-    * [Transform source and target paths](#transform-paths)
-        * [Look up paths to link targets](#look-up-link-paths)
-        * [Generate full path to target](#gen-full-target-path)
-        * [View full file path in Markdown table](#md-full-target-path)
-        * [Separate link filename from path and use `$HOME` instead of `~`](#link-name-path-home)
-    * [Test copying target files and directories](#test-target-cp)
-        * [Directory links](#test-target-cp-dir)
-        * [File links](#test-target-cp-file)
-    * [Double check generating `rm` and `cp` commands](#double-check-cp-rm)
-* [Replace the Links](#replace-links)
-    * [Capture listing of current linked dotfiles](#capture-first-listing)
-    * [Execute Replacement](#execute-replace)
-    * [Final check](#final-check)
-* [Prepare dotfiles repo for chezmoi](#prep-repo)
-    * [Tag latest commit](#tag-last-commit)
-    * [Push tag to origin](#push-tag)
-    * [Move current dotfiles repo](#move-repo)
-    * [Create an orphan branch](#create-orphan-branch)
-    * [Create a branch for chezmoi](#create-chezmoi-branch)
-    * [Transform dotfiles file hierarchy for chezmoi](#transform-file-hierarchy)
-        * [Dotfile repo's current Gnu Stow structure](#stow-repo-structure)
-        * [Repo transformation script](#transform-repo)
-        * [Dotfile repo's new chezmoi structure](#chezmoi-repo-structure)
-* [Set up chezmoi](#set-up-chezmoi)
-    * [Copy current dotfiles in `$HOME` to a backup folder](#backup-current-dotfiles)
-        * [Restore script, JIC](#dotfile-restore-script)
-    * [List modified dates for dotfiles in `$HOME` dir](#list-mod-dates)
-        * [Create an array of dotfile names](#dotfile-name-array)
-        * [Get the listing](#get-the-listing)
-    * [Install chezmoi on MBP](#install-chezmoi)
-    * [Configure chezmoi on MBP](#configure-chezmoi)
-        * [Ignore folders and files](#ignore-files-folder")
-        * [Config file](#onfig-file)
-            * [Make `.bashrc` a template file and weave in the mac settings](#make-bashrc-template)
-            * [INTERLUDE: Reinitialize chezmoi using source repo URL](#reinit-chezmoi)
-            * [Edit `.bashrc` template to bring in Mac settings](#bashrc-import-locals)
-            * [Move `dot_bash_local` to `bash_local/bash_darwin`](#move-bash-local-file)
-            * [Test the `.bashrc` template](#test-bashrc-template)
-            * [Apply a verbose dry run](#apply-dry-run)
-
-* [YOU ARE HERE](#current-progress-marker)
-
-* [chezmoi Gotchas](#gotchas)
-    * [Converting a dotfile to a template](#gotchas-template-conversion)
-    * [Make file paths passed to chezmoi commands relative to the source repo](#gotchas-cmd-file-path-params)
-    * [Vim file type detection](#gotchas-cmd-file-path-params)
-* [TODO](#todo)
-    * [Post Migration Follow Ups](#post-migration-followups)
-* [Appendix](#appendix")
-    * [Source repo file system tree before and after results](#repo-before-after")
-* [Resources](#resources)
-
-
-## Commit and push local changes in the dotfiles repo                           <a id="commit-push-local-repo" />
-
-### Check on `git status`                                                       <a id="local-git-status" />
+### Check on `git status`
 
 ```sh
 git status
@@ -93,10 +32,8 @@ Untracked files:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-[⬆️](#toc)
 
-
-### Check the dates on modified and untracked files                             <a id="check-file-dates" />
+### Check the dates on modified and untracked files
 
 ```sh
 ls -l nvim/.config/nvim/init.lua
@@ -148,12 +85,10 @@ Here they are in order.
 | 06/07/2025 | 15:27 | nvim/.config/nvim/lua/plugins/lsp-config.lua |
 | 06/10/2025 | 00:42 | zsh/.zshrc                                   |
 
-[⬆️](#toc)
 
+## Iterate towards replacing links with dotfiles
 
-## Iterate towards replacing links with dotfiles                                <a id="iterate-replacement" />
-
-### Search for links to the dotfiles repo from the home directory               <a id="search-for-dotfile-links" />
+### Search for links to the dotfiles repo from the home directory
 
 It took a while with Gnu `find`, so I also tried timing it.
 
@@ -214,10 +149,8 @@ Here's the results in table form
 | File    | `~/.zshrc`                | `~/.dotfiles/zsh/.zshrc`                     |
 
 
-[⬆️](#toc)
 
-
-### Get dotfile links into into a bash array                                    <a id="dotfile-array" />
+### Get dotfile links into into a bash array
 
 ```sh
 dotlinks=( '.bash_local' '.bash_profile' '.bashrc' '.bcrc' '.config/nvim' '.config/starship.toml'
@@ -260,11 +193,9 @@ for link in "${dotlinks[@]}"; do echo "\"${link}\""; done
 ".zshrc"
 ```
 
-[⬆️](#toc)
+### Transform source and target paths
 
-### Transform source and target paths                                           <a id="transform-paths" />
-
-#### Look up paths to link targets                                              <a id="look-up-link-paths" />
+#### Look up paths to link targets
 
 ```sh
 for link in "${dotlinks[@]}"; do
@@ -292,10 +223,8 @@ done
 "~/.zshrc" -> ".dotfiles/zsh/.zshrc"
 ```
 
-[⬆️](#toc)
 
-
-#### Generate full path to target                                               <a id="gen-full-target-path" />
+#### Generate full path to target
 
 Looks like the path returned by `readLink` returns the path relative to the target fromt the soft link file.
 Scrape off everything from the start of the target path up to and including `.dotfiles/`, and then stitch together a full path to the file.
@@ -326,10 +255,8 @@ done
 "~/.zshrc" -> "/Users/blitterated/.dotfiles/zsh/.zshrc"
 ```
 
-[⬆️](#toc)
 
-
-#### View full file path in Markdown table                                      <a id="md-full-target-path" />
+#### View full file path in Markdown table
 
 Dump the above in a Markdown table.
 
@@ -361,10 +288,8 @@ done
 | `~/.zsh_local` | `/Users/blitterated/.dotfiles/zsh_local.mac/.zsh_local` |
 | `~/.zshrc` | `/Users/blitterated/.dotfiles/zsh/.zshrc` |
 
-[⬆️](#toc)
 
-
-#### Separate link filename from path and use `$HOME` instead of `~`            <a id="link-name-path-home" />
+#### Separate link filename from path and use `$HOME` instead of `~`
 
 Switch from using `~` to `${HOME}` for the link's full path.
 Also, separate the path from the filename.
@@ -400,10 +325,8 @@ done
 | `/Users/blitterated` | `.zsh_local` | `/Users/blitterated/.dotfiles/zsh_local.mac/.zsh_local` |
 | `/Users/blitterated` | `.zshrc` | `/Users/blitterated/.dotfiles/zsh/.zshrc` |
 
-[⬆️](#toc)
 
-
-### Test copying target files and directories                                   <a id="test-target-cp" />
+### Test copying target files and directories
 
 Most of the dotfile links created by `stow` point at a file. However, Neovim's configuration files are pointed to with a directory link.
 
@@ -413,10 +336,8 @@ Create a test folder for `cp` tests.
 mkdir test_cp && cd $_
 ```
 
-[⬆️](#toc)
 
-
-#### Directory links                                                            <a id="test-target-cp-dir" />
+#### Directory links
 
 Test out a recursive copy to a test folder.
 
@@ -443,10 +364,8 @@ nvim
     └── vim-options.lua
 ```
 
-[⬆️](#toc)
 
-
-#### File links                                                                 <a id="test-target-cp-file" />
+#### File links
 
 Can we use the same `cp -r` command as above to copy files? This would avoid needing a decision branch in `bash`.
 
@@ -474,10 +393,8 @@ nvim
     └── vim-options.lua
 ```
 
-[⬆️](#toc)
 
-
-#### Double check generating `rm` and `cp` commands                             <a id="double-check-cp-rm" />
+#### Double check generating `rm` and `cp` commands
 
 ```sh
 echo "| Delete link | Copy dotfiles |"
@@ -515,12 +432,10 @@ done
 
 Looks good!
 
-[⬆️](#toc)
 
+## Replace the Links
 
-## Replace the Links                                                            <a id="replace-links" />
-
-### Capture listing of current linked dotfiles                                  <a id="capture-first-listing" />
+### Capture listing of current linked dotfiles
 
 ```sh
 dotlinks=( '.bash_local' '.bash_profile' '.bashrc' '.bcrc' '.config/nvim' '.config/starship.toml'
@@ -556,10 +471,8 @@ lrwxr-xr-x@    - blitterated 18 May 18:32 . -> ../.dotfiles/nvim/.config/nvim
 ```
 
 
-[⬆️](#toc)
 
-
-### Execute Replacement                                                         <a id="execute-replace" />
+### Execute Replacement
 ```sh
 cat << EOF > replace_stow_links.sh
 #!/bin/bash
@@ -597,10 +510,8 @@ chmod +x replace_stow_links.sh
 ./replace_stow_links.sh
 ```
 
-[⬆️](#toc)
 
-
-### Final check                                                                 <a id="final-check" />
+### Final check
 
 ```sh
 dotlinks=( '.bash_local' '.bash_profile' '.bashrc' '.bcrc' '.config/nvim' '.config/starship.toml'
@@ -661,12 +572,10 @@ drwxr-xr-x@    - blitterated  6 Jul 17:14     ├── plugins
 
 Looks good!
 
-[⬆️](#toc)
 
+## Prepare dotfiles repo
 
-## Prepare dotfiles repo                                                        <a id="prep-repo" />
-
-### Tag latest commit                                                           <a id="tag-last-commit" />
+### Tag latest commit
 
 Tag last commit as "Final Gnu Stow Commit".
 
@@ -674,19 +583,15 @@ Tag last commit as "Final Gnu Stow Commit".
 git tag -a gnu-stow-final -m "This is the last Gnu Stow commit before the switch to chezmoi."
 ```
 
-[⬆️](#toc)
 
-
-### Push tag to origin.                                                         <a id="push-tag" />
+### Push tag to origin.
 
 ```sh
 git push --tags
 ```
 
-[⬆️](#toc)
 
-
-### Move current dotfiles repo                                                  <a id="move-repo" />
+### Move current dotfiles repo
 
 chezmoi expects the dotfiles repo to reside at `~/.local/share/chezmoi`. Move `~/.dofiles` to that location.
 
@@ -696,10 +601,8 @@ cd ~/.local/share
 mv .dotfiles chezmoi
 ```
 
-[⬆️](#toc)
 
-
-### Create an orphan branch                                                     <a id="create-orphan-branch" />
+### Create an orphan branch
 
 This branch will omit
 
@@ -707,21 +610,17 @@ WAIT!!!! I DON'T WANT AN ORPHAN BRANCH!!!!
 I want to maintain the history of the files.
 Shit, this is gonna be a lot more work.
 
-[⬆️](#toc)
 
-
-### Create a branch for chezmoi                                                 <a id="create-chezmoi-branch" />
+### Create a branch for chezmoi
 
 ```sh
 git checkout -b chezmoi
 ```
 
-[⬆️](#toc)
 
+### Transform dotfiles file hierarchy for chezmoi
 
-### Transform dotfiles file hierarchy for chezmoi                               <a id="transform-file-hierarchy" />
-
-#### Dotfile repo's current Gnu Stow structure                                  <a id="stow-repo-structure" />
+#### Dotfile repo's current Gnu Stow structure
 
 ```sh
 tree -a -I .git
@@ -783,10 +682,8 @@ tree -a -I .git
     └── .zsh_local
 ```
 
-[⬆️](#toc)
 
-
-#### Repo transformation script                                                 <a id="transform-script" />
+#### Repo transformation script
 
 ```sh
 # .gitignore                    do nothing
@@ -838,10 +735,8 @@ git mv zsh_local.mac/.zsh_local ./dot_zsh_local
 rm -rf zsh_local.mac
 ```
 
-[⬆️](#toc)
 
-
-#### Dotfile repo's new chezmoi structure                                       <a id="chezmoi-repo-structure" />
+#### Dotfile repo's new chezmoi structure
 
 ```sh
 tree -a -I .git
@@ -890,12 +785,10 @@ tree -a -I .git
         └── Microsoft.PowerShell_profile.ps1
 ```
 
-[⬆️](#toc)
 
+## Set up chezmoi
 
-## Set up chezmoi                                                               <a id="set-up-chezmoi" />
-
-### Copy current dotfiles in `$HOME` to a backup folder                         <a id="backup-current-dotfiles" />
+### Copy current dotfiles in `$HOME` to a backup folder
 
 ```sh
 mkdir ~/.dotbak
@@ -922,7 +815,7 @@ cp ~/.config/starship.toml ./.config
 cd -
 ```
 
-#### Restore script, JIC                                                        <a id="dotfile-restore-script" />
+#### Restore script, JIC
 
 ```sh
 cd ~/.dotbak
@@ -947,9 +840,7 @@ cp .config/starship.toml ~/.config
 cd -
 ```
 
-[⬆️](#toc)
-
-### List modified dates for dotfiles in `$HOME` dir                             <a id="list-mod-dates" />
+### List modified dates for dotfiles in `$HOME` dir
 
 Capture a listing of current dotfiles in `$HOME` for comparison after applying with chezmoi.
 
@@ -970,10 +861,8 @@ The following `eza` options are used in the steps below:
 | &nbsp; | `--time-style`         | how to format timestamps (default, iso, long-iso, full-iso, relative, or a custom style '+<FORMAT>' like '+%Y-%m-%d %H:%M') |
 | &nbsp; | `--icons=WHEN`         | cisplay icons next to file names. WHEN = always, automatic (auto), never |
 
-[⬆️](#toc)
 
-
-#### Create an array of dotfile names                                           <a id="dotfile-name-array" />
+#### Create an array of dotfile names
 
 I'm just reusing the dotfile backup dir [created above](#backup-current-dotfiles) to create this array.
 
@@ -1011,10 +900,8 @@ echo $watch_dots[@]
 .config/nvim/lua/plugins/treesitter.lua
 ```
 
-[⬆️](#toc)
 
-
-#### Get the listing                                                            <a id="get-the-listing" />
+#### Get the listing
 
 ```sh
 watch_dots=( $(ls -1afR --absolute=on --icons=never $HOME/.dotbak | grep -Ev "(^$|:)" | gsed -E "s|${HOME}/.dotbak/||") )
@@ -1051,21 +938,17 @@ ls -1aflmR --absolute=on  --icons=never --time-style '+%Y-%m-%d %H:%M:%S' $watch
 2025-07-06 17:14:57 /Users/blitterated/.config/nvim/lua/vim-options.lua
 ```
 
-[⬆️](#toc)
 
-
-### Install chezmoi on MBP                                                      <a id="install-chezmoi" />
+### Install chezmoi on MBP
 
 ```sh
 brew install chezmoi
 ```
 
-[⬆️](#toc)
 
+### Configure chezmoi on MBP
 
-### Configure chezmoi on MBP                                                    <a id="configure-chezmoi" />
-
-#### Ignore folders and files                                                   <a id="ignore-files-folder" />
+#### Ignore folders and files
 
 The following files and directories need to be ignored for various reasons.
 
@@ -1086,10 +969,8 @@ __lib/**                # ignore the contents of __lib
 EOF
 ```
 
-[⬆️](#toc)
 
-
-#### Config file                                                               <a id="config-file" />
+#### Config file
 
 [Variables, a.k.a. configuration settings](https://www.chezmoi.io/reference/configuration-file/variables/)
 
@@ -1102,11 +983,9 @@ EOF
     autoPush = false
 ```
 
-[⬆️](#toc)
+#### Edit and templatize `.bashrc`
 
-#### Edit and templatize `.bashrc`                                              <a id="reinit-chezmoi" />
-
-#### Make `.bashrc` a template file and weave in the mac settings               <a id="make-bashrc-template" />
+#### Make `.bashrc` a template file and weave in the mac settings
 
 Convert to template.
 
@@ -1126,10 +1005,8 @@ chezmoi: .bashrc: not managed
 
 Uh oh. Time to commit everything and try initializing chezmoi again using a URL.
 
-[⬆️](#toc)
 
-
-#### INTERLUDE: Reinitialize chezmoi using source repo URL                      <a id="reinit-chezmoi" />
+#### INTERLUDE: Reinitialize chezmoi using source repo URL
 
 Backup the current source repo.
 
@@ -1175,19 +1052,8 @@ chezmoi edit ~/.bashrc
 
 Unnecessary rework. Yay. Make sure you specify the path to the target file and not just its name, e.g. `~/.bashrc` and not just `.bashrc`.
 
-[⬆️](#toc)
 
-
-
-
-
-
-## YOU ARE HERE                                                                 <a id="current-progress-marker" />
-
-
-
-
-#### Edit `.bashrc` template to bring in Mac settings                           <a id="bashrc-import-locals" />
+#### Edit `.bashrc` template to bring in Mac settings
 
 Open the file to edit it.
 
@@ -1210,10 +1076,8 @@ Replace any code loading `.bash_local` with the following template code:
 {{- end -}}
 ```
 
-[⬆️](#toc)
 
-
-#### Move `dot_bash_local` to `bash_local/bash_darwin`                          <a id="move-bash-local-file" />
+#### Move `dot_bash_local` to `bash_local/bash_darwin`
 
 I plan to use `bash_local` as the folder for bash local machine configs.
 The current `.bash_local` file is specific to a Macbook Pro.
@@ -1224,10 +1088,8 @@ mkdir bash_local
  git mv dot_bash_local bash_local/bash_darwin
 ```
 
-[⬆️](#toc)
 
-
-#### Test the `.bashrc` template                                                <a id="test-bashrc-template" />
+#### Test the `.bashrc` template
 
 ```sh
 chezmoi execute-template < dot_bashrc.tmpl
@@ -1249,10 +1111,8 @@ Turns out it just needed quotes around the file path and it works.
 {{-   include "bash_local/bash_darwin" -}}
 ```
 
-[⬆️](#toc)
 
-
-#### Apply a verbose dry run                                                    <a id="apply-dry-run" />
+#### Apply a verbose dry run
 
 ```sh
 chezmoi apply --dry-run --verbose
@@ -1296,7 +1156,20 @@ bash_local/**
 
 Bob's your uncle!
 
-[⬆️](#toc)
+
+
+
+
+
+
+
+
+
+
+
+
+
+## YOU ARE HERE
 
 
 
@@ -1314,15 +1187,56 @@ Bob's your uncle!
 
 
 
+## TODO
+
+* ✅ Extract common config from `dot_bashrc.tmpl` and `dot_zshrc.tmpl` and templatize.
+* ✅ Test cman function.
+* ✅ Add GCP tools to `dot_bashrc.tmpl` and `dot_zshrc.tmpl`.
+* Templatize `chezmoi.toml` into `.chemoi.toml.tmpl`.
+* ✅ Have setup for specific utils check for utils' existence first. Print an error if not found.
+* `work_google_cloud.sh` is zsh specific.
+
+
+### Post Migration Follow Ups
+
+#### Configuration file changes
+
+* Load hombrew completions for `zsh` in `~/.zsh_local`.
+* `~/.zprofile` is empty?
+* Swap out `nvim` for `vim` as editor in `~/.pryrc`.
+* Add rc files for POSIX sh, ash, and dash? Fat chance of that happening, it's goofy af.
+* Starship for `bash`.
+* Move `STM32_PRG_PATH` out of `dot_bashrc` and `dot_zshrc`.
+
+#### Add to chezmoi source directory
+
+* `~/.config/homebrew`
+* Either/or:
+    * `~/.config/karabiner/karabiner.json`
+    * `~/.config/karabiner/assets/complex_modifications/mbp_only_complex_mods.json`
+* `~/.hammerspoon`
+* `~/.config/ghostty`
+* `~/.config/btop/btop.conf`
+* `~/Library/Application Support/REAPER/*`
+
+
+#### Dependency Management
+
+These dependencies are expected to be installed on the system.
+
+* chezmoi
+* git
+* figlet
+    * miniwi font for figlet
+* eza
+* bc
 
 
 
 
+## chezmoi Gotchas
 
-
-## chezmoi Gotchas                                                              <a id="gotchas" />
-
-### Converting a dotfile to a template                                          <a id="gotchas-template-conversion" />
+### Converting a dotfile to a template
 
 Using `chezmoi chattr +template ~/.foobar` breaks the history of the original file by deleting it and adding the templated version as a new file to Git.
 Here's what the `git status` looks like:
@@ -1360,10 +1274,8 @@ Changes to be committed:
         renamed:    dot_bashrc -> dot_bashrc.tmpl
 ```
 
-[⬆️](#toc)
 
-
-### Make file paths passed to chezmoi commands relative to the source repo      <a id ="gotchas-cmd-file-path-params">
+### Make file paths relative to the source repo when passing them as arguments to chezmoi commands
 
 Simply specifying the file name to edit only works if you're currently in `$HOME`. Otherwise, make sure you specify `$HOME` or `~` in the file path parameter.
 
@@ -1388,9 +1300,7 @@ chezmoi edit ~/.bashrc
 [See what happened here](#reinit-chezmoi).
 
 
-[⬆️](#toc)
-
-### Vim file type detection                                                    <a id ="gotchas-cmd-file-path-params">
+### Vim file type detection
 
 The way chezmoi renames files in the source repo can break Vim's file type detection.
 For example, Vim will detect `.bashrc` as a Bash file, but it fails with `dot_bashrc`.
@@ -1408,50 +1318,247 @@ The quick fix is to run the following in Vim:
 :setf bash
 ```
 
-[⬆️](#toc)
 
-
-### Don't use comments in `.chezmoiignore`                                     <a id ="no-comments-in-ignore">
+### Don't use comments in `.chezmoiignore`
 
 ...or chezmoi.toml
 
 
+### Include paths must be specified relative to the top level template when nesting templates
 
-[⬆️](#toc)
+XYZYX
 
+```sh
+ mkdir shell_common
+ mv bash_zsh_common.sh shell_common
+ nvim .chezmoiignore
+ cz edit ~/.bashrc ~/.zshrc
+ nvim shell_common/bash_zsh_common.sh
+ nvim shell_local/*
+ nvim shell_common/bash_zsh_common.sh
+ nvim shell_common/bash_zsh_common.sh
+ nvim shell_common/bash_zsh_common.sh shell_local/bash_darwin shell_local/zsh_darwin
+ nvim shell_local/bash_darwin shell_local/zsh_darwin shell_local/bash_zsh_common_darwin.sh
+ cd shell_local
+ git mv bash_darwin bash_darwin.sh
+ git mv bash_darwin.sh bash_darwin.sh.tmpl
+ git mv zsh_darwin zsh_darwin.sh.tmpl
+ nvim bash_darwin.sh.tmpl zsh_darwin.sh.tmpl ../dot_zshrc.tmpl
+ chezmoi apply
+```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-## TODO                                                                         <a id="todo" />
-
-### Post Migration Follow Ups                                                   <a id="post-migration-followups" />
-
-* Change the way `(ba|z)sh_local` files are stored and sourced.
-* Load hombrew completions for `zsh` in `~/.zsh_local`.
-* `~/.zprofile` is empty?
-* Swap out `nvim` for `vim` as editor in `~/.pryrc`.
-* rc files for POSIX sh, ash, and dash? (fat chance)
-* Starship for `bash`.
-* Add `~/.config/homebrew`
-* Add `~/.config/karabiner/karabiner.json`
-* Add `~/.hammerspoon`
-* Add `~/.config/ghostty`
-
-[⬆️](#toc)
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:13:5:
+executing "dot_bashrc.tmpl" at <include "shell_local/zsh_darwin">:
+error calling include: open /Users/peteyoung/.local/share/chezmoi/shell_local/zsh_darwin: no such file or directory
+```
 
 
-## Appendix                                                                     <a id="appendix" />
+XYZYX
+
+```sh
+nvim dot_zshrc.tmpl dot_bashrc.tmpl
+cz apply
+```
+
+```text
+diff --git a/.bashrc b/.bashrc
+index 09d966e75d13d6cb7652c22b09fd3c826f5e3f41..3e65225f42730fe164bf8b3ca12b499b03f9a6c2 100644
+...
+diff --git a/.zshrc b/.zshrc
+index c70b2328b096dcaeb5c56cbf4dc54b973017c17b..3ea5bf71e70671ca71a5061fdad187c1807e8de8 100644
+```
+
+
+XYZYX
+
+```sh
+nvim dot_zshrc.tmpl dot_bashrc.tmpl
+cz apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14: executing "dot_bashrc.tmpl" at <{{template "shell_local/bash_darwin.sh.tmpl"}}>: template "shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+XYZYX
+
+```sh
+nvim dot_zshrc.tmpl dot_bashrc.tmpl
+cz apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "./bash_darwin.sh.tmpl"}}>:
+template "./bash_darwin.sh.tmpl" not defined
+```
+
+
+XYZYX
+
+```sh
+cd shell_local
+mkdir .chezmoitemplates
+mv *.sh.tmpl .chezmoitemplates
+t
+```
+
+```text
+.
+├── bash_zsh_common_darwin.sh
+├── README.md
+└── work_google_cloud.sh
+```
+
+
+XYZYX
+
+```sh
+t -a
+```
+
+```text
+.
+├── .chezmoitemplates
+│   ├── bash_darwin.sh.tmpl
+│   └── zsh_darwin.sh.tmpl
+├── bash_zsh_common_darwin.sh
+├── README.md
+└── work_google_cloud.sh
+```
+
+
+XYZYX
+
+```sh
+nvim ../shell_common/bash_zsh_common.sh
+mv .chezmoitemplates/*.sh.tmpl .
+git mv *.sh.tmpl .chezmoitemplates
+cd .chezmoitemplates
+nvim *
+cd ..
+cd ..
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+cz apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14: executing "dot_bashrc.tmpl" at <{{template "bash_darwin.sh.tmpl"}}>: template "bash_darwin.sh.tmpl" not defined
+```
+
+
+XYZYX
+
+```sh
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+cz apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "shell_local/bash_darwin.sh.tmpl"}}>:
+template "shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+XYZYX
+
+```sh
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+cz apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "./shell_local/bash_darwin.sh.tmpl"}}>:
+template "./shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+XYZYX
+
+```sh
+cz apply -v
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "./shell_local/bash_darwin.sh.tmpl"}}>:
+template "./shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+XYZYX
+
+```sh
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+cz apply -v
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
+executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
+error calling includeTemplate: open /Users/peteyoung/.local/share/chezmoi/shell_local/bash_darwin.sh.tmpl:
+no such file or directory
+```
+
+
+Next, I moved the `*.sh.tmpl` out of `.chezmoitemplates/` into the root of the source directory.
+
+```sh
+cd shell_local
+mv .chezmoitemplates/*.sh.tmpl .
+cz apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
+executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
+error calling includeTemplate: ./shell_local/bash_darwin.sh.tmpl:9:3:
+executing "./shell_local/bash_darwin.sh.tmpl" at <include "./bash_zsh_common_darwin.sh">:
+error calling include: open /Users/peteyoung/.local/share/chezmoi/bash_zsh_common_darwin.sh:
+no such file or directory
+```
+
+
+Finally, I changed the call from `template` to `includeTemplate` in the `dot_(ba|z)sh.tmpl` files.
+[This comment on a chezmoi GitHub issue](https://github.com/twpayne/chezmoi/issues/3334#issuecomment-1809212274) pointed me in that direction.
+It finally worked!
+
+
+```sh
+nvim *.sh.tmpl
+cz apply -v
+```
+
+```text
+diff --git a/.bashrc b/.bashrc
+index 3e65225f42730fe164bf8b3ca12b499b03f9a6c2..c2a3c347119bf65f1203baae17eb118bc24e1130 100644
+--- a/.bashrc
++++ b/.bashrc
+@@ -32,8 +32,8 @@
+...
+diff --git a/.zshrc b/.zshrc
+index 3ea5bf71e70671ca71a5061fdad187c1807e8de8..f5072e69417a640f1d5824220e635a06a1d8caaf 100644
+--- a/.zshrc
++++ b/.zshrc
+@@ -32,8 +32,8 @@
+...
+```
+
+
+### Favor the `includeTemplate` function over the `template` function when including one template in another.
+
+From [chezmoi's intro to templating](https://www.chezmoi.io/user-guide/templating/#introduction) doc:
+
+> chezmoi uses the [text/template ](https://pkg.go.dev/text/template)syntax from Go extended with [text template functions from sprig](http://masterminds.github.io/sprig/).
+
+`template` is an existing action in Golang's `text/template` standard lib. `includeTemplate` is a function provided by chezmoi. It typically has better context of the source state than `template` does.
+
+
+## Appendix
 
 ### Set up local repo for the wiki
 
@@ -1465,7 +1572,7 @@ git config user.email "blitterated@protonmail.com"
 ```
 
 
-### Source repo file system tree before and after results <a id="todo" />       <a id="repo-before-after" />
+### Source repo file system tree before and after results
 
 Before reinit:
 
@@ -1574,10 +1681,8 @@ drwxr-xr-x@    - blitterated 13 Jul 00:00     └── PowerShell
 
 They're the same except for `.DS_Store`.
 
-[⬆️](#toc)
 
-
-## Resources                                                                     <a id="resources" />
+## Resources
 
 * chezmoi Documentation
     * [User Guide](https://www.chezmoi.io/user-guide/command-overview/)
