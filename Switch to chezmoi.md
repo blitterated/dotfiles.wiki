@@ -2,6 +2,7 @@
 
 I'm currently using Gnu Stow as a dotfile manager. It's good, but it's more of a binary link farm manager than a dotfile manager. The requirement for Perl isn't my cup of tea, either, There's too many good Rust utilities these days.
 
+[draw.io diagram of my chezmoi files logical layout](https://app.diagrams.net/#Dchezmoi.drawio#%7B%22pageId%22%3A%22ci5Le24RlF80pCQE450K%22%7D).
 
 ## Commit and push local changes in the dotfiles repo
 
@@ -1174,6 +1175,67 @@ Bob's your uncle!
 
 
 
+## Machine to Machine Differences
+
+The [chezmoi Docs](https://www.chezmoi.io/user-guide/manage-machine-to-machine-differences/) have the following recommendations.
+
+If you're trying to manage configuration differences between machines in a file, use templates.
+
+If you're wanting to exclude entire files or directories for a given machine, use template code inside of `.chezmoiignore`.
+
+The latter requires using some ugly conditionals. Since we want to ignore files unless they apply to a specific machine, we need to add an entry to `.chezmoiignore` when running chezmoi on a different machine.
+For example:
+
+```if ne "" chezmoi.hostname
+{{- if ne .chezmoi.os "windows" }}
+Documents\WindowsPowerShell         # Ignore Windows PowerShell 5 configuration
+Documents\PowerShell                # Ignore Windows PowerShell 7.5 configuration
+{{- end }}
+```
+
+
+### Exploring chezmoi's Data
+
+The chezmoi [Testing templates](https://www.chezmoi.io/user-guide/templating/#testing-templates) docs in the [User Guide]() show a neat way similar to immediate mode for seeing what values are set for keys.
+
+```sh
+chezmoi execute-template 'hostname: {{ .chezmoi.hostname }}
+OS: {{ .chezmoi.os }}
+arch: {{ .chezmoi.arch }}'
+```
+
+```text
+hostname: Pete-Young
+OS: darwin
+arch: arm64
+```
+
+We can also dump all of chezmoi's data in JSON format with the following:
+
+```sh
+chezmoi data
+```
+
+Here's another way of getting hostname, OS, and architecture using `jq`.
+
+```sh
+chezmoi data | jq ".chezmoi.hostname,.chezmoi.os,.chezmoi.arch"
+```
+
+```text
+"Pete-Young"
+"darwin"
+"arm64"
+```
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1195,8 +1257,6 @@ Bob's your uncle!
 * ✅ Have setup for specific utils check for utils' existence first. Print an error if not found.
 * ✅ Change `shell_local` to `machine_local`.
 * ✅ Move macOS/darwin related config under `machine_local/macOS`.
-* Templatize `chezmoi.toml` into `.chemoi.toml.tmpl`.
-* `work_google_cloud.sh` is zsh specific.
 
 
 ### Post Migration Follow Ups
@@ -1207,8 +1267,13 @@ Bob's your uncle!
 * ✅ Starship for `bash`.
 * ✅ Move `STM32_PRG_PATH` out of `dot_bashrc` and `dot_zshrc`.
 * ✅ Load hombrew completions for `zsh` in `~/.zsh_local`.
-* `~/.zprofile` is empty?
+* Templatize `chezmoi.toml` into `.chemoi.toml.tmpl`.
+* Use `Windows/link_powershell_configs.ps1` code during run_once script time to link PowerShell 5 and 7.5 configs to same file.
+* `work_google_cloud.sh` is zsh specific. Create one for bash.
+* Figure out what to do with `__lib/source_files.sh`.
+* `~/.zprofile` is empty. Do I need it for anything?
 * Add rc files for POSIX sh, ash, and dash? Fat chance of that happening, it's goofy af.
+
 
 #### Add to chezmoi source directory
 
@@ -1237,9 +1302,32 @@ These dependencies are expected to be installed on the system.
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## chezmoi Gotchas
 
-### Converting a dotfile to a template
+### No landing page for the User Guide docs
+
+The [Reference docs](https://www.chezmoi.io/reference/) land you on page that sets up all the sections of the Reference.
+
+However, the [User Guide](https://www.chezmoi.io/user-guide/command-overview/) drops you straight into its first section, [Command overview](https://www.chezmoi.io/user-guide/command-overview/).
+
+
+### Converting a dotfile to a template breaks its history in Git.
 
 Using `chezmoi chattr +template ~/.foobar` breaks the history of the original file by deleting it and adding the templated version as a new file to Git.
 Here's what the `git status` looks like:
@@ -1278,7 +1366,7 @@ Changes to be committed:
 ```
 
 
-### Make file paths relative to the source repo when passing them as arguments to chezmoi commands
+### Make file paths relative to the source repo when passing them as arguments to chezmoi commands.
 
 Simply specifying the file name to edit only works if you're currently in `$HOME`. Otherwise, make sure you specify `$HOME` or `~` in the file path parameter.
 
@@ -1300,10 +1388,10 @@ This will work from any directory:
 chezmoi edit ~/.bashrc
 ```
 
-[See what happened here](#reinit-chezmoi).
+[See what happened here](#reinit-chezmoi). __TODO:__ Recreate this link. It was deleted while cleaning up intra-doc links for GitHubs crappy extended Markdown link support.
 
 
-### Vim file type detection
+### chezmoi file extensions can break Vim's file type detection.
 
 The way chezmoi renames files in the source repo can break Vim's file type detection.
 For example, Vim will detect `.bashrc` as a Bash file, but it fails with `dot_bashrc`.
@@ -1322,243 +1410,17 @@ The quick fix is to run the following in Vim:
 ```
 
 
-### Don't use comments in `.chezmoiignore`
+### Don't use comments in `.chezmoiignore`.
 
 ...or chezmoi.toml
 
 
 ### Paths to includes and templates must be relative to the top level template when nesting templates, I think.
 
-I'd extracted common shell config code to various template files.
-Code common to both `.bashrc` and `.zshrc` on all machines was extracted to `shell_common/bash_zsh_common.sh`.
-Mac specific shell config in `.bashrc` was extracted to `shell_local/bash_darwin.sh.tmpl`.
-Mac specific shell config in `.zshrc` was extracted to `shell_local/zsh_darwin.sh.tmpl`.
+The grisly details are in the Appendix section below. __TODO:__ Link to "Getting Templates to Work" section in Appendix below.
 
 
-```sh
- mkdir shell_common
- mv bash_zsh_common.sh shell_common
- nvim .chezmoiignore
- cz edit ~/.bashrc ~/.zshrc
- nvim shell_common/bash_zsh_common.sh
- nvim shell_local/*
- nvim shell_common/bash_zsh_common.sh
- nvim shell_common/bash_zsh_common.sh
- nvim shell_common/bash_zsh_common.sh shell_local/bash_darwin shell_local/zsh_darwin
- nvim shell_local/bash_darwin shell_local/zsh_darwin shell_local/bash_zsh_common_darwin.sh
- cd shell_local
- git mv bash_darwin bash_darwin.sh.tmpl
- git mv zsh_darwin zsh_darwin.sh.tmpl
- nvim bash_darwin.sh.tmpl zsh_darwin.sh.tmpl ../dot_zshrc.tmpl
- chezmoi apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:13:5:
-executing "dot_bashrc.tmpl" at <include "shell_local/zsh_darwin">:
-error calling include: open /Users/peteyoung/.local/share/chezmoi/shell_local/zsh_darwin: no such file or directory
-```
-
-
-Whoops, forgot to add `.sh.tmpl` to `include "shell_local/zsh_darwin"` in `dot_zshrc.tmpl`.
-
-
-```sh
-nvim dot_zshrc.tmpl dot_bashrc.tmpl
-cz apply
-```
-
-```text
-diff --git a/.bashrc b/.bashrc
-index 09d966e75d13d6cb7652c22b09fd3c826f5e3f41..3e65225f42730fe164bf8b3ca12b499b03f9a6c2 100644
-...
-diff --git a/.zshrc b/.zshrc
-index c70b2328b096dcaeb5c56cbf4dc54b973017c17b..3ea5bf71e70671ca71a5061fdad187c1807e8de8 100644
-```
-
-
-It rendered correctly, but `include` just copies file contents. I got the raw contents of the template files with the template code instead of the executed template results. I changed from calling `include` to calling `template`.
-
-```sh
-nvim dot_zshrc.tmpl dot_bashrc.tmpl
-cz apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
-executing "dot_bashrc.tmpl" at <{{template "shell_local/bash_darwin.sh.tmpl"}}>:
-template "shell_local/bash_darwin.sh.tmpl" not defined
-```
-
-
-I checked that the template files were in the right location, and they were. So I applied the changes again.
-
-```sh
-nvim dot_zshrc.tmpl dot_bashrc.tmpl
-cz apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
-executing "dot_bashrc.tmpl" at <{{template "./bash_darwin.sh.tmpl"}}>:
-template "./bash_darwin.sh.tmpl" not defined
-```
-
-
-Same issue. I followed some documentation and moved the template files to the `.chezmoitemplates` directory in the root of the dotfiles repo directory. The `tree` results show that the template files were moved out of the directory.
-
-```sh
-cd shell_local
-mkdir .chezmoitemplates
-mv *.sh.tmpl .chezmoitemplates
-tree
-```
-
-```text
-.
-├── bash_zsh_common_darwin.sh
-├── README.md
-└── work_google_cloud.sh
-```
-
-
-Here's the `tree` listing for the `.chezmoitemplates` directory.
-
-```sh
-t -a
-```
-
-```text
-.
-├── .chezmoitemplates
-│   ├── bash_darwin.sh.tmpl
-│   └── zsh_darwin.sh.tmpl
-├── bash_zsh_common_darwin.sh
-├── README.md
-└── work_google_cloud.sh
-```
-
-
-Like a dumbass, I used `mv` to move files instead of `git mv`. I fixed that up to retain git history, and applied the changes again.
-
-```sh
-nvim ../shell_common/bash_zsh_common.sh
-mv .chezmoitemplates/*.sh.tmpl .
-git mv *.sh.tmpl .chezmoitemplates
-cd .chezmoitemplates
-nvim *
-cd ..
-cd ..
-nvim dot_bashrc.tmpl dot_zshrc.tmpl
-cz apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
-executing "dot_bashrc.tmpl" at <{{template "bash_darwin.sh.tmpl"}}>:
-template "bash_darwin.sh.tmpl" not defined
-```
-
-
-I wound up moving the templates into a `shell_local` directory in `chezmoitemplates`.
-
-```sh
-nvim dot_bashrc.tmpl dot_zshrc.tmpl
-cz apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
-executing "dot_bashrc.tmpl" at <{{template "shell_local/bash_darwin.sh.tmpl"}}>:
-template "shell_local/bash_darwin.sh.tmpl" not defined
-```
-
-
-Some fiddling with file paths and a retry.
-
-```sh
-nvim dot_bashrc.tmpl dot_zshrc.tmpl
-cz apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
-executing "dot_bashrc.tmpl" at <{{template "./shell_local/bash_darwin.sh.tmpl"}}>:
-template "./shell_local/bash_darwin.sh.tmpl" not defined
-```
-
-
-Applying with `-v` didn't give any extra information.
-
-```sh
-cz apply -v
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
-executing "dot_bashrc.tmpl" at <{{template "./shell_local/bash_darwin.sh.tmpl"}}>:
-template "./shell_local/bash_darwin.sh.tmpl" not defined
-```
-
-
-I found out that `template` comes with Go's `text/template` library, but chezmoi has its own call called `includeTemplate` so I gave that a try.
-[This comment on a chezmoi GitHub issue](https://github.com/twpayne/chezmoi/issues/3334#issuecomment-1809212274) pointed me in that direction.
-
-```sh
-nvim dot_bashrc.tmpl dot_zshrc.tmpl
-cz apply -v
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
-executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
-error calling includeTemplate: open /Users/peteyoung/.local/share/chezmoi/shell_local/bash_darwin.sh.tmpl:
-no such file or directory
-```
-
-
-Next, I moved the `*.sh.tmpl` out of `.chezmoitemplates/` back to the root `shell_local` directory.
-
-```sh
-cd shell_local
-mv .chezmoitemplates/*.sh.tmpl .
-cz apply
-```
-
-```text
-chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
-executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
-error calling includeTemplate: ./shell_local/bash_darwin.sh.tmpl:9:3:
-executing "./shell_local/bash_darwin.sh.tmpl" at <include "./bash_zsh_common_darwin.sh">:
-error calling include: open /Users/peteyoung/.local/share/chezmoi/bash_zsh_common_darwin.sh:
-no such file or directory
-```
-
-
-I patched up file paths I missed in the templates, and it finally worked!
-
-```sh
-nvim *.sh.tmpl
-cz apply -v
-```
-
-```text
-diff --git a/.bashrc b/.bashrc
-index 3e65225f42730fe164bf8b3ca12b499b03f9a6c2..c2a3c347119bf65f1203baae17eb118bc24e1130 100644
---- a/.bashrc
-+++ b/.bashrc
-@@ -32,8 +32,8 @@
-...
-diff --git a/.zshrc b/.zshrc
-index 3ea5bf71e70671ca71a5061fdad187c1807e8de8..f5072e69417a640f1d5824220e635a06a1d8caaf 100644
---- a/.zshrc
-+++ b/.zshrc
-@@ -32,8 +32,8 @@
-...
-```
-
-
-### Favor the `includeTemplate` function over the `template` function
+### Favor the `includeTemplate` function over the `template` function.
 
 From [chezmoi's intro to templating](https://www.chezmoi.io/user-guide/templating/#introduction) doc:
 
@@ -1566,6 +1428,64 @@ From [chezmoi's intro to templating](https://www.chezmoi.io/user-guide/templatin
 
 `template` is an existing action in Golang's `text/template` standard lib. `includeTemplate` is a function provided by chezmoi. `includeTemplate` has better context of the source state than `template` does.
 This becomes very clear the first time you need to include a template in another themplate.
+
+
+### What template file does this bit of code live in?
+
+It's tricky to figure out what template file your config code lives in when looking at `.bashrc` or `.zshrc`.
+To make it a little easier, I generated section headers and footers using [`figlet`](http://www.figlet.org/) with the [`miniwi`](https://github.com/xero/figlet-fonts/blob/master/miniwi.flf) font.
+
+Figlet is easy to install with homebrew.
+
+```sh
+brew install figlet
+```
+
+Next, download the [`miniwi`](https://raw.githubusercontent.com/xero/figlet-fonts/refs/heads/master/miniwi.flf) font and drop it in the figlet font directory found here:
+
+```sh
+ls $(brew --prefix figlet)/share/figlet/fonts
+```
+
+I created a shell function to generate the headers and footers and stuck it in my `.bashrc` and `.zshrc`.
+
+```sh
+# Convenience function for generating rc file
+# section headers and footers using figlet.
+fighead () {
+  local header_text="$(echo "$1" | tr '[:lower:]' '[:upper:]')"
+
+  echo -e "BEGIN ${header_text}\nEND ${header_text}" | \
+  figlet -w 200 -f miniwi | \
+
+  # Turn each line of header/footer into a shell comment line
+  while read -r ln; do echo "# ${ln}"; done
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ## Appendix
@@ -1690,6 +1610,256 @@ drwxr-xr-x@    - blitterated 13 Jul 00:00     └── PowerShell
 ```
 
 They're the same except for `.DS_Store`.
+
+
+### Getting Templates to Work
+
+I'd extracted common shell config code to various template files.
+Code common to both `.bashrc` and `.zshrc` on all machines was extracted to `shell_common/bash_zsh_common.sh`.
+Mac specific shell config in `.bashrc` was extracted to `shell_local/bash_darwin.sh.tmpl`.
+Mac specific shell config in `.zshrc` was extracted to `shell_local/zsh_darwin.sh.tmpl`.
+
+
+```sh
+ mkdir shell_common
+ mv bash_zsh_common.sh shell_common
+ nvim .chezmoiignore
+ chezmoi edit ~/.bashrc ~/.zshrc
+ nvim shell_common/bash_zsh_common.sh
+ nvim shell_local/*
+ nvim shell_common/bash_zsh_common.sh
+ nvim shell_common/bash_zsh_common.sh
+ nvim shell_common/bash_zsh_common.sh shell_local/bash_darwin shell_local/zsh_darwin
+ nvim shell_local/bash_darwin shell_local/zsh_darwin shell_local/bash_zsh_common_darwin.sh
+ cd shell_local
+ git mv bash_darwin bash_darwin.sh.tmpl
+ git mv zsh_darwin zsh_darwin.sh.tmpl
+ nvim bash_darwin.sh.tmpl zsh_darwin.sh.tmpl ../dot_zshrc.tmpl
+ chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:13:5:
+executing "dot_bashrc.tmpl" at <include "shell_local/zsh_darwin">:
+error calling include: open /Users/peteyoung/.local/share/chezmoi/shell_local/zsh_darwin: no such file or directory
+```
+
+
+Whoops, forgot to add `.sh.tmpl` to `include "shell_local/zsh_darwin"` in `dot_zshrc.tmpl`.
+
+
+```sh
+nvim dot_zshrc.tmpl dot_bashrc.tmpl
+chezmoi apply
+```
+
+```text
+diff --git a/.bashrc b/.bashrc
+index 09d966e75d13d6cb7652c22b09fd3c826f5e3f41..3e65225f42730fe164bf8b3ca12b499b03f9a6c2 100644
+...
+diff --git a/.zshrc b/.zshrc
+index c70b2328b096dcaeb5c56cbf4dc54b973017c17b..3ea5bf71e70671ca71a5061fdad187c1807e8de8 100644
+```
+
+
+It rendered correctly, but `include` just copies file contents. I got the raw contents of the template files with the template code instead of the executed template results. I changed from calling `include` to calling `template`.
+
+```sh
+nvim dot_zshrc.tmpl dot_bashrc.tmpl
+chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "shell_local/bash_darwin.sh.tmpl"}}>:
+template "shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+I checked that the template files were in the right location, and they were. So I applied the changes again.
+
+```sh
+nvim dot_zshrc.tmpl dot_bashrc.tmpl
+chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "./bash_darwin.sh.tmpl"}}>:
+template "./bash_darwin.sh.tmpl" not defined
+```
+
+
+Same issue. I followed some documentation and moved the template files to the `.chezmoitemplates` directory in the root of the dotfiles repo directory. The `tree` results show that the template files were moved out of the directory.
+
+```sh
+cd shell_local
+mkdir .chezmoitemplates
+mv *.sh.tmpl .chezmoitemplates
+tree
+```
+
+```text
+.
+├── bash_zsh_common_darwin.sh
+├── README.md
+└── work_google_cloud.sh
+```
+
+
+Here's the `tree` listing for the `.chezmoitemplates` directory.
+
+```sh
+t -a
+```
+
+```text
+.
+├── .chezmoitemplates
+│   ├── bash_darwin.sh.tmpl
+│   └── zsh_darwin.sh.tmpl
+├── bash_zsh_common_darwin.sh
+├── README.md
+└── work_google_cloud.sh
+```
+
+
+Like a dumbass, I used `mv` to move files instead of `git mv`. I fixed that up to retain git history, and applied the changes again.
+
+```sh
+nvim ../shell_common/bash_zsh_common.sh
+mv .chezmoitemplates/*.sh.tmpl .
+git mv *.sh.tmpl .chezmoitemplates
+cd .chezmoitemplates
+nvim *
+cd ..
+cd ..
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "bash_darwin.sh.tmpl"}}>:
+template "bash_darwin.sh.tmpl" not defined
+```
+
+
+I wound up moving the templates into a `shell_local` directory in `chezmoitemplates`.
+
+```sh
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "shell_local/bash_darwin.sh.tmpl"}}>:
+template "shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+Some fiddling with file paths and a retry.
+
+```sh
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "./shell_local/bash_darwin.sh.tmpl"}}>:
+template "./shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+Applying with `-v` didn't give any extra information.
+
+```sh
+chezmoi apply -v
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:14:
+executing "dot_bashrc.tmpl" at <{{template "./shell_local/bash_darwin.sh.tmpl"}}>:
+template "./shell_local/bash_darwin.sh.tmpl" not defined
+```
+
+
+I found out that `template` comes with Go's `text/template` library, but chezmoi has its own call called `includeTemplate` so I gave that a try.
+[This comment on a chezmoi GitHub issue](https://github.com/twpayne/chezmoi/issues/3334#issuecomment-1809212274) pointed me in that direction.
+
+```sh
+nvim dot_bashrc.tmpl dot_zshrc.tmpl
+chezmoi apply -v
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
+executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
+error calling includeTemplate: open /Users/peteyoung/.local/share/chezmoi/shell_local/bash_darwin.sh.tmpl:
+no such file or directory
+```
+
+
+Next, I moved the `*.sh.tmpl` out of `.chezmoitemplates/` back to the root `shell_local` directory.
+
+```sh
+cd shell_local
+mv .chezmoitemplates/*.sh.tmpl .
+chezmoi apply
+```
+
+```text
+chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
+executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
+error calling includeTemplate: ./shell_local/bash_darwin.sh.tmpl:9:3:
+executing "./shell_local/bash_darwin.sh.tmpl" at <include "./bash_zsh_common_darwin.sh">:
+error calling include: open /Users/peteyoung/.local/share/chezmoi/bash_zsh_common_darwin.sh:
+no such file or directory
+```
+
+
+I patched up file paths I missed in the templates, and it finally worked!
+
+```sh
+nvim *.sh.tmpl
+chezmoi apply -v
+```
+
+```text
+diff --git a/.bashrc b/.bashrc
+index 3e65225f42730fe164bf8b3ca12b499b03f9a6c2..c2a3c347119bf65f1203baae17eb118bc24e1130 100644
+--- a/.bashrc
++++ b/.bashrc
+@@ -32,8 +32,8 @@
+...
+diff --git a/.zshrc b/.zshrc
+index 3ea5bf71e70671ca71a5061fdad187c1807e8de8..f5072e69417a640f1d5824220e635a06a1d8caaf 100644
+--- a/.zshrc
++++ b/.zshrc
+@@ -32,8 +32,8 @@
+...
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ## Resources
