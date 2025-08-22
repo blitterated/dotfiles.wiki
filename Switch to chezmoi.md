@@ -1228,6 +1228,7 @@ chezmoi data | jq ".chezmoi.hostname,.chezmoi.os,.chezmoi.arch"
 "arm64"
 ```
 
+chezmoi's [Variables docs](https://www.chezmoi.io/reference/templates/variables/) cover available variables and settings,
 
 
 
@@ -1843,6 +1844,49 @@ index 3ea5bf71e70671ca71a5061fdad187c1807e8de8..f5072e69417a640f1d5824220e635a06
 ```
 
 
+### Files in Source Directory Prior to Going Multi-Machine
+
+| Config                  |
+| ----------------------- |
+| `chezmoi.toml`          |
+| `.chezmoiignore`        |
+
+
+| Templates               |
+| ----------------------- |
+| `dot_bashrc.tmpl`       |
+| `dot_zshrc.tmpl`        |
+| `machine_local/macOS/bashrc.tmpl` |
+| `machine_local/macOS/zshrc.tmpl` |
+
+
+| Dot Files               |
+| ----------------------- |
+| `dot_bash_profile`      |
+| `dot_bcrc`              |
+| `dot_gemrc`             |
+| `dot_gitconfig`         |
+| `dot_gitignore_global`  |
+| `dot_pryrc`             |
+| `dot_psqlrc`            |
+| `dot_tmux.conf`         |
+| `dot_vimrc`             |
+| `dot_zprofile`          |
+| `dot_config/nvim/**`    |
+| `dot_config/starship.toml`                            |
+| `machine_local/macOS/bash_zsh_common.sh`              |
+| `machine_local/macOS/STM32CubeProg.sh`                |
+| `machine_local/macOS/work_google_cloud_zsh.sh`        |
+| `shell_common/bash_zsh_common.sh`                     |
+| `Windows/PowerShell/Microsoft.PowerShell_profile.ps1` |
+
+
+| Worry About These Later               | Description |
+| ------------------------------------- | ----------- |
+| `README.md`                           | dotfile repo README. |
+| `__lib/source_files.sh`               | A shell script that `source`s all scripts<br/>in a given directory when `source`d itself. |
+| `machine_local/README.md`             | Description of what files go in the `machine_local` directory. |
+| `Windows/link_powershell_configs.ps1` | Windows configs. Currently incorrectly pathed for chezmoi. |
 
 
 
