@@ -1158,6 +1158,179 @@ bash_local/**
 Bob's your uncle!
 
 
+## Using `.chezmoiroot` and `.chezmoitemplates`
+
+Chages made:
+
+* Created `.chezmoiroot` file in repo root whose contents is simply "home".
+* Created `home` directory in repo root and moved source directory files except for templates into it.
+* Created `.chezmoitemplates` in repo root and moved templates into it.
+
+
+Templating broke after doing the above.
+
+### Triage
+
+#### Tried using `include` action.
+
+```sh
+cz execute-template < home/dot_bashrc.tmpl
+```
+
+```text
+chezmoi: template: stdin:10:3: executing "stdin" at <include "shell_common/bash_zsh_common.sh">: error calling include: open /Users/blitterated/.local/share/chezmoi/home/shell_common/bash_zsh_common.sh: no such file or directory
+```
+
+#### Tried using the `template` action.
+
+```sh
+cz execute-template < home/dot_bashrc.tmpl
+```
+
+```text
+chezmoi: template: stdin:10:12: executing "stdin" at <{{template "shell_common/bash_zsh_common.sh"}}>: template "shell_common/bash_zsh_common.sh" not defined
+```
+
+#### Tried moving the `bash_zsh_common.sh` template to the root of `.chezmoitemplates`.
+
+```sh
+mv .chezmoitemplates/shell_common/bash_zsh_common.sh .chezmoitemplates/bash_zsh_common.sh
+cz execute-template < home/dot_bashrc.tmpl
+```
+
+```text
+chezmoi: template: stdin:10:12: executing "stdin" at <{{template "shell_common/bash_zsh_common.sh"}}>: template "shell_common/bash_zsh_common.sh" not defined
+```
+
+#### Moved template back, tried using `includeTemplate` action.
+
+```sh
+mv .chezmoitemplates/bash_zsh_common.sh .chezmoitemplates/shell_common/bash_zsh_common.sh
+cz execute-template < home/dot_bashrc.tmpl
+```
+
+```text
+chezmoi: template: stdin:10:3: executing "stdin" at <includeTemplate "shell_common/bash_zsh_common.sh">: error calling includeTemplate: open /Users/blitterated/.local/share/chezmoi/home/shell_common/bash_zsh_common.sh: no such file or directory
+```
+
+#### Tried moving .chezmoitemplates from repo root into home source dir
+
+```sh
+mv .chezmoitemplates home/
+cz execute-template < home/dot_bashrc.tmpl
+```
+
+```text
+chezmoi: template: stdin:18:5: executing "stdin" at <includeTemplate "machine_local/macOS/bashrc.tmpl">: error calling includeTemplate: machine_local/macOS/bashrc.tmpl:9:3: executing "machine_local/macOS/bashrc.tmpl" at <include "machine_local/macOS/bash_zsh_common.sh">: error calling include: open /Users/blitterated/.local/share/chezmoi/home/machine_local/macOS/bash_zsh_common.sh: no such file or directory
+```
+
+#### Switched from `include` action to `includeTemplate` action in `home/.chezmoitemplates/machine_local/macOS/bashrc.tmpl`.
+
+```sh
+cz execute-template < home/dot_bashrc.tmpl
+```
+
+```text
+#   ▄ ▄▖▄▖▖▖▄▖▄▖
+#   ▙▘▌▌▚ ▙▌▙▘▌
+# ▗ ▙▘▛▌▄▌▌▌▌▌▙▖
+
+
+########################################
+# Common bash + zsh config             #
+########################################
+...
+```
+
+*__GREAT SUCCESS!!!__*
+
+
+#### Used `chezmoi apply` to find and fix the rest of the templating errors.
+
+They were all changes from the `include` action to the `includeTemplate` action.
+
+```sh
+cz apply
+```
+
+```text
+chezmoi: .zshrc: template: dot_zshrc.tmpl:10:3: executing "dot_zshrc.tmpl" at <include "shell_common/bash_zsh_common.sh">: error calling include: open /Users/blitterated/.local/share/chezmoi/home/shell_common/bash_zsh_common.sh: no such file or directory
+```
+
+```sh
+cz apply
+```
+
+```text
+chezmoi: .zshrc: template: dot_zshrc.tmpl:35:5: executing "dot_zshrc.tmpl" at <includeTemplate "machine_local/macOS/zshrc.tmpl">: error calling includeTemplate: machine_local/macOS/zshrc.tmpl:9:3: executing "machine_local/macOS/zshrc.tmpl" at <include "machine_local/macOS/bash_zsh_common.sh">: error calling include: open /Users/blitterated/.local/share/chezmoi/home/machine_local/macOS/bash_zsh_common.sh: no such file or directory
+```
+
+```sh
+cz apply
+```
+
+```text
+chezmoi.toml has changed since chezmoi last wrote it? diff/overwrite/all-overwrite/skip/quit
+```
+
+```sh
+bat home/chezmoi.toml
+```
+
+```text
+───────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+       │ File: home/chezmoi.toml
+───────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   1   │ [edit]
+   2   │     command = "nvim"
+   3   │
+   4   │ [git]
+   5   │     autoCommit = false
+   6   │     autoPush = false
+───────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+```
+
+```sh
+cz apply
+```
+
+```text
+diff --git a/chezmoi.toml b/chezmoi.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..6dda1421433b89aa136817e1b4fb4e34b8712656
+--- /dev/null
++++ b/chezmoi.toml
+@@ -0,0 +1,6 @@
++[edit]
++    command = "nvim"
++
++[git]
++    autoCommit = false
++    autoPush = false
+```
+
+`git status` didn't see any difference. :shrug:
+
+`.chezmoitemplates` did not get written to `~`.
+
+```sh
+ls ~/.chezmoitemplates
+```
+
+```text
+"/Users/blitterated/.chezmoitemplates": No such file or directory (os error 2)
+```
+
+*__GREAT SUCCESS!!!__*
+
+
+
+
+
+
+
+
+
 
 
 
