@@ -1213,7 +1213,7 @@ cz execute-template < home/dot_bashrc.tmpl
 chezmoi: template: stdin:10:3: executing "stdin" at <includeTemplate "shell_common/bash_zsh_common.sh">: error calling includeTemplate: open /Users/blitterated/.local/share/chezmoi/home/shell_common/bash_zsh_common.sh: no such file or directory
 ```
 
-#### Tried moving .chezmoitemplates from repo root into home source dir
+#### Tried moving `.chezmoitemplates` from repo root into home source dir
 
 ```sh
 mv .chezmoitemplates home/
