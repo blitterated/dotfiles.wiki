@@ -78,13 +78,13 @@ ls -l zsh/.zshrc
 
 Here they are in order.
 
-| Date       | Time  | File                                         |
-| ---------- | ----- | -------------------------------------------- |
-| 06/05/2025 | 23:48 | nvim/.config/nvim/lua/linenumber-colors.lua  |
-| 06/06/2025 | 00:01 | nvim/.config/nvim/init.lua                   |
-| 06/07/2025 | 15:27 | nvim/.config/nvim/lazy-lock.json             |
-| 06/07/2025 | 15:27 | nvim/.config/nvim/lua/plugins/lsp-config.lua |
-| 06/10/2025 | 00:42 | zsh/.zshrc                                   |
+| Date       | Time  | File                                           |
+| ---------- | ----- | ---------------------------------------------- |
+| 06/05/2025 | 23:48 | `nvim/.config/nvim/lua/linenumber-colors.lua`  |
+| 06/06/2025 | 00:01 | `nvim/.config/nvim/init.lua`                   |
+| 06/07/2025 | 15:27 | `nvim/.config/nvim/lazy-lock.json`             |
+| 06/07/2025 | 15:27 | `nvim/.config/nvim/lua/plugins/lsp-config.lua` |
+| 06/10/2025 | 00:42 | `zsh/.zshrc`                                   |
 
 
 ## Iterate towards replacing links with dotfiles
@@ -984,7 +984,10 @@ EOF
     autoPush = false
 ```
 
-#### Edit and templatize `.bashrc`
+
+## Convert to Templates
+
+### Edit and templatize `.bashrc`
 
 #### Make `.bashrc` a template file and weave in the mac settings
 
@@ -1158,7 +1161,7 @@ bash_local/**
 Bob's your uncle!
 
 
-## Using `.chezmoiroot` and `.chezmoitemplates`
+### Using `.chezmoiroot` and `.chezmoitemplates`
 
 Chages made:
 
@@ -1169,9 +1172,9 @@ Chages made:
 
 Templating broke after doing the above.
 
-### Triage
+#### Triage
 
-#### Tried using `include` action.
+##### Tried using `include` action.
 
 ```sh
 cz execute-template < home/dot_bashrc.tmpl
@@ -1181,7 +1184,7 @@ cz execute-template < home/dot_bashrc.tmpl
 chezmoi: template: stdin:10:3: executing "stdin" at <include "shell_common/bash_zsh_common.sh">: error calling include: open /Users/blitterated/.local/share/chezmoi/home/shell_common/bash_zsh_common.sh: no such file or directory
 ```
 
-#### Tried using the `template` action.
+##### Tried using the `template` action.
 
 ```sh
 cz execute-template < home/dot_bashrc.tmpl
@@ -1191,7 +1194,7 @@ cz execute-template < home/dot_bashrc.tmpl
 chezmoi: template: stdin:10:12: executing "stdin" at <{{template "shell_common/bash_zsh_common.sh"}}>: template "shell_common/bash_zsh_common.sh" not defined
 ```
 
-#### Tried moving the `bash_zsh_common.sh` template to the root of `.chezmoitemplates`.
+##### Tried moving the `bash_zsh_common.sh` template to the root of `.chezmoitemplates`.
 
 ```sh
 mv .chezmoitemplates/shell_common/bash_zsh_common.sh .chezmoitemplates/bash_zsh_common.sh
@@ -1202,7 +1205,7 @@ cz execute-template < home/dot_bashrc.tmpl
 chezmoi: template: stdin:10:12: executing "stdin" at <{{template "shell_common/bash_zsh_common.sh"}}>: template "shell_common/bash_zsh_common.sh" not defined
 ```
 
-#### Moved template back, tried using `includeTemplate` action.
+##### Moved template back, tried using `includeTemplate` action.
 
 ```sh
 mv .chezmoitemplates/bash_zsh_common.sh .chezmoitemplates/shell_common/bash_zsh_common.sh
@@ -1213,7 +1216,7 @@ cz execute-template < home/dot_bashrc.tmpl
 chezmoi: template: stdin:10:3: executing "stdin" at <includeTemplate "shell_common/bash_zsh_common.sh">: error calling includeTemplate: open /Users/blitterated/.local/share/chezmoi/home/shell_common/bash_zsh_common.sh: no such file or directory
 ```
 
-#### Tried moving `.chezmoitemplates` from repo root into home source dir
+##### Tried moving `.chezmoitemplates` from repo root into home source dir
 
 ```sh
 mv .chezmoitemplates home/
@@ -1224,7 +1227,7 @@ cz execute-template < home/dot_bashrc.tmpl
 chezmoi: template: stdin:18:5: executing "stdin" at <includeTemplate "machine_local/macOS/bashrc.tmpl">: error calling includeTemplate: machine_local/macOS/bashrc.tmpl:9:3: executing "machine_local/macOS/bashrc.tmpl" at <include "machine_local/macOS/bash_zsh_common.sh">: error calling include: open /Users/blitterated/.local/share/chezmoi/home/machine_local/macOS/bash_zsh_common.sh: no such file or directory
 ```
 
-#### Switched from `include` action to `includeTemplate` action in `home/.chezmoitemplates/machine_local/macOS/bashrc.tmpl`.
+##### Switched from `include` action to `includeTemplate` action in `home/.chezmoitemplates/machine_local/macOS/bashrc.tmpl`.
 
 ```sh
 cz execute-template < home/dot_bashrc.tmpl
@@ -1378,7 +1381,7 @@ arch: {{ .chezmoi.arch }}'
 ```
 
 ```text
-hostname: Pete-Young
+hostname: blitterated
 OS: darwin
 arch: arm64
 ```
@@ -1396,7 +1399,7 @@ chezmoi data | jq ".chezmoi.hostname,.chezmoi.os,.chezmoi.arch"
 ```
 
 ```text
-"Pete-Young"
+"blitterated"
 "darwin"
 "arm64"
 ```
@@ -1494,6 +1497,7 @@ These dependencies are expected to be installed on the system.
 
 ## chezmoi Gotchas
 
+
 ### No landing page for the User Guide docs
 
 The [Reference docs](https://www.chezmoi.io/reference/) land you on page that sets up all the sections of the Reference.
@@ -1501,7 +1505,11 @@ The [Reference docs](https://www.chezmoi.io/reference/) land you on page that se
 However, the [User Guide](https://www.chezmoi.io/user-guide/command-overview/) drops you straight into its first section, [Command overview](https://www.chezmoi.io/user-guide/command-overview/).
 
 
-### Converting a dotfile to a template breaks its history in Git.
+--------------------------------------------------------------------------------
+
+### Converting a dotfile to a template after it's already been added to the source directory breaks its history in Git.
+
+__NOTE:__ This only applies if you've previously added the config file to the source directory, and it has multiple committed changes.
 
 Using `chezmoi chattr +template ~/.foobar` breaks the history of the original file by deleting it and adding the templated version as a new file to Git.
 Here's what the `git status` looks like:
@@ -1540,6 +1548,8 @@ Changes to be committed:
 ```
 
 
+--------------------------------------------------------------------------------
+
 ### Make file paths relative to the source repo when passing them as arguments to chezmoi commands.
 
 Simply specifying the file name to edit only works if you're currently in `$HOME`. Otherwise, make sure you specify `$HOME` or `~` in the file path parameter.
@@ -1565,6 +1575,20 @@ chezmoi edit ~/.bashrc
 [See what happened here](#reinit-chezmoi). __TODO:__ Recreate this link. It was deleted while cleaning up intra-doc links for GitHubs crappy extended Markdown link support.
 
 
+--------------------------------------------------------------------------------
+
+### Be sure to check the properties of files and directories you add manually.
+
+chezmoi will examine your pre-existing config file's permissions when you use `chezmoi add` to add it to the source directory.
+The config file's name will be prefaced with some combination of chezmoi's file name prefixes: `private_`, `executable_`, and `readonly_`.
+
+If you add your config file's manually, and you want to maintain the same file permissions, you'll need to add the appropriate chezmoi file permission prefixes to the file's name.
+
+This is the same as using the `dot_` prefix for any config file whose name starts with a dot, e.g. `.bashrc` gets renamed to `dot_bashrc` in the source directory.
+
+
+--------------------------------------------------------------------------------
+
 ### chezmoi file extensions can break Vim's file type detection.
 
 The way chezmoi renames files in the source repo can break Vim's file type detection.
@@ -1584,15 +1608,21 @@ The quick fix is to run the following in Vim:
 ```
 
 
+--------------------------------------------------------------------------------
+
 ### Don't use comments in `.chezmoiignore`.
 
 ...or chezmoi.toml
 
 
+--------------------------------------------------------------------------------
+
 ### Paths to includes and templates must be relative to the top level template when nesting templates, I think.
 
 The grisly details are in the Appendix section below. __TODO:__ Link to "Getting Templates to Work" section in Appendix below.
 
+
+--------------------------------------------------------------------------------
 
 ### Favor the `includeTemplate` function over the `template` function.
 
@@ -1603,6 +1633,8 @@ From [chezmoi's intro to templating](https://www.chezmoi.io/user-guide/templatin
 `template` is an existing action in Golang's `text/template` standard lib. `includeTemplate` is a function provided by chezmoi. `includeTemplate` has better context of the source state than `template` does.
 This becomes very clear the first time you need to include a template in another themplate.
 
+
+--------------------------------------------------------------------------------
 
 ### What template file does this bit of code live in?
 
@@ -1675,6 +1707,8 @@ git config user.name "blitterated"
 git config user.email "blitterated@protonmail.com"
 ```
 
+
+--------------------------------------------------------------------------------
 
 ### Source repo file system tree before and after results
 
@@ -1786,6 +1820,8 @@ drwxr-xr-x@    - blitterated 13 Jul 00:00     └── PowerShell
 They're the same except for `.DS_Store`.
 
 
+--------------------------------------------------------------------------------
+
 ### Getting Templates to Work
 
 I'd extracted common shell config code to various template files.
@@ -1795,27 +1831,27 @@ Mac specific shell config in `.zshrc` was extracted to `shell_local/zsh_darwin.s
 
 
 ```sh
- mkdir shell_common
- mv bash_zsh_common.sh shell_common
- nvim .chezmoiignore
- chezmoi edit ~/.bashrc ~/.zshrc
- nvim shell_common/bash_zsh_common.sh
- nvim shell_local/*
- nvim shell_common/bash_zsh_common.sh
- nvim shell_common/bash_zsh_common.sh
- nvim shell_common/bash_zsh_common.sh shell_local/bash_darwin shell_local/zsh_darwin
- nvim shell_local/bash_darwin shell_local/zsh_darwin shell_local/bash_zsh_common_darwin.sh
- cd shell_local
- git mv bash_darwin bash_darwin.sh.tmpl
- git mv zsh_darwin zsh_darwin.sh.tmpl
- nvim bash_darwin.sh.tmpl zsh_darwin.sh.tmpl ../dot_zshrc.tmpl
- chezmoi apply
+mkdir shell_common
+mv bash_zsh_common.sh shell_common
+nvim .chezmoiignore
+chezmoi edit ~/.bashrc ~/.zshrc
+nvim shell_common/bash_zsh_common.sh
+nvim shell_local/*
+nvim shell_common/bash_zsh_common.sh
+nvim shell_common/bash_zsh_common.sh
+nvim shell_common/bash_zsh_common.sh shell_local/bash_darwin shell_local/zsh_darwin
+nvim shell_local/bash_darwin shell_local/zsh_darwin shell_local/bash_zsh_common_darwin.sh
+cd shell_local
+git mv bash_darwin bash_darwin.sh.tmpl
+git mv zsh_darwin zsh_darwin.sh.tmpl
+nvim bash_darwin.sh.tmpl zsh_darwin.sh.tmpl ../dot_zshrc.tmpl
+chezmoi apply
 ```
 
 ```text
 chezmoi: .bashrc: template: dot_bashrc.tmpl:13:5:
 executing "dot_bashrc.tmpl" at <include "shell_local/zsh_darwin">:
-error calling include: open /Users/peteyoung/.local/share/chezmoi/shell_local/zsh_darwin: no such file or directory
+error calling include: open /Users/blitterated/.local/share/chezmoi/shell_local/zsh_darwin: no such file or directory
 ```
 
 
@@ -1971,7 +2007,7 @@ chezmoi apply -v
 ```text
 chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
 executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
-error calling includeTemplate: open /Users/peteyoung/.local/share/chezmoi/shell_local/bash_darwin.sh.tmpl:
+error calling includeTemplate: open /Users/blitterated/.local/share/chezmoi/shell_local/bash_darwin.sh.tmpl:
 no such file or directory
 ```
 
@@ -1989,7 +2025,7 @@ chezmoi: .bashrc: template: dot_bashrc.tmpl:18:5:
 executing "dot_bashrc.tmpl" at <includeTemplate "./shell_local/bash_darwin.sh.tmpl">:
 error calling includeTemplate: ./shell_local/bash_darwin.sh.tmpl:9:3:
 executing "./shell_local/bash_darwin.sh.tmpl" at <include "./bash_zsh_common_darwin.sh">:
-error calling include: open /Users/peteyoung/.local/share/chezmoi/bash_zsh_common_darwin.sh:
+error calling include: open /Users/blitterated/.local/share/chezmoi/bash_zsh_common_darwin.sh:
 no such file or directory
 ```
 
@@ -2016,6 +2052,8 @@ index 3ea5bf71e70671ca71a5061fdad187c1807e8de8..f5072e69417a640f1d5824220e635a06
 ...
 ```
 
+
+--------------------------------------------------------------------------------
 
 ### Files in Source Directory Prior to Going Multi-Machine
 
