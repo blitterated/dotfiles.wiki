@@ -1327,15 +1327,87 @@ ls ~/.chezmoitemplates
 *__GREAT SUCCESS!!!__*
 
 
+## Add and templatize Karabiner's `mbp_only_complex_mods.json`
+
+Full path: `~/.config/karabiner/assets/complex_modifications/mbp_only_complex_mods.json`
 
 
+### Add `mbp_only_complex_mods.json` as a template to the source directory
+
+#### Add `mbp_only_complex_mods.json` as a template, first try
+
+```sh
+karabiner_complex_config="~/.config/karabiner/assets/complex_modifications/mbp_only_complex_mods.json"
+chezmoi add --template "${karabiner_complex_config}"
+chezmoi chattr +template "${karabiner_complex_config}"
+```
+
+Trying to add the config with `chezmoi add` gave the following error:
+
+```text
+chezmoi: /Users/blitterated/.local/share/chezmoi: cannot add chezmoi file to chezmoi (/Users/blitterated/.local/share/chezmoi is protected)
+```
+
+Apparently, [you have to add each folder in `~/.config` manually](https://github.com/twpayne/chezmoi/discussions/3645).
 
 
+#### Recreate the path in the source directory for the target file
+
+Target file:
+
+```sh
+karabiner_complex_config="~/.config/karabiner/assets/complex_modifications/mbp_only_complex_mods.json"
+```
+
+Grab the dirname and replace `~/.config` above with `~/.local/share/chezmoi/home/dot_config/`.
+
+```sh
+orig_cfg_path="$( dirname "${karabiner_complex_config}" )"
+dir_in_home="~/.config"
+dir_in_chezmoi="~/.local/share/chezmoi/home/dot_config"
+sed "s|${dir_in_home}|${dir_in_chezmoi}|g" <<< "${orig_cfg_path}"
+```
+
+```text
+~/.local/share/chezmoi/home/dot_config/karabiner/assets/complex_modifications
+```
+
+Compare the original directory and the new path for chezmoi's source directory.
+
+```text
+original:                                ~/.config/karabiner/assets/complex_modifications
+chezmoi:    ~/.local/share/chezmoi/home/dot_config/karabiner/assets/complex_modifications
+```
+
+Create the new path.
+
+```sh
+new_chezmoi_path=$(sed "s|${dir_in_home}|${dir_in_chezmoi}|g" <<< "${orig_cfg_path}")
+mkdir -p "${new_chezmoi_path}"
+```
 
 
+#### Add `mbp_only_complex_mods.json` as a template, second try
+
+Now add the Karabiner complex config as a template.
+
+```sh
+chezmoi add --template "${karabiner_complex_config}"
+chezmoi chattr +template "${karabiner_complex_config}"
+```
+
+Not sure why, but a lot of the directories along the path were marked as private.
+
+```sh
+ls ~/.local/share/chezmoi/home/dot_config/private_karabiner/private_assets/private_complex_modifications/
+```
+
+```text
+mbp_only_complex_mods.json.tmpl
+```
 
 
-
+#### Parameterize `mbp_only_complex_mods.json` template with data and variables
 
 
 
@@ -1347,6 +1419,81 @@ ls ~/.chezmoitemplates
 
 
 ## YOU ARE HERE
+
+
+
+
+
+
+
+
+
+
+
+
+
+### Find the `vendor_id` and `product_id` for built in MacBook keyboards
+
+Check for ids with `system_profiler`
+
+```sh
+system_profiler SPUSBDataType
+```
+
+Found a 3rd party USB keyboard, but no "Apple Internal Keyboard / Trackpad"
+
+Karabiner reports the following IDs for a 2016 MacBook Pro M1 builtin keyboard:
+
+```json
+{
+  "vendor_id": 1452
+},
+{
+  "product_id":835
+}
+```
+
+`system_profiler` reports IDs in hexidecimal, so let's convert the above IDs.
+
+```sh
+printf "0x%X\n" 1452
+```
+
+```text
+0x5AC
+```
+
+```sh
+printf "0x%X\n" 835
+```
+
+```text
+0x343
+```
+
+Dump the output of `system_profiler` to a file.
+
+```sh
+system_profiler | tee ~/sysprfl.txt
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## YOU WERE HERE
 
 
 
@@ -2108,6 +2255,713 @@ index 3ea5bf71e70671ca71a5061fdad187c1807e8de8..f5072e69417a640f1d5824220e635a06
 | `Windows/link_powershell_configs.ps1` | Windows configs. Currently incorrectly pathed for chezmoi. |
 
 
+--------------------------------------------------------------------------------
+
+### Find the MacBook Pro 2021 M1 Keyboard's Identifiers
+
+Get a list of `system_profiler`'s available DataTypes.
+
+```sh
+system_profiler -listDataTypes
+```
+
+```text
+Available Datatypes:
+SPParallelATADataType
+SPUniversalAccessDataType
+SPSecureElementDataType
+SPApplicationsDataType
+SPAudioDataType
+SPBluetoothDataType
+SPCameraDataType
+SPCardReaderDataType
+SPiBridgeDataType
+SPDeveloperToolsDataType
+SPDiagnosticsDataType
+SPDisabledSoftwareDataType
+SPDiscBurningDataType
+SPEthernetDataType
+SPExtensionsDataType
+SPFibreChannelDataType
+SPFireWireDataType
+SPFirewallDataType
+SPFontsDataType
+SPFrameworksDataType
+SPDisplaysDataType
+SPHardwareDataType
+SPInstallHistoryDataType
+SPInternationalDataType
+SPLegacySoftwareDataType
+SPNetworkLocationDataType
+SPLogsDataType
+SPManagedClientDataType
+SPMemoryDataType
+SPNVMeDataType
+SPNetworkDataType
+SPPCIDataType
+SPParallelSCSIDataType
+SPPowerDataType
+SPPrefPaneDataType
+SPPrintersSoftwareDataType
+SPPrintersDataType
+SPConfigurationProfileDataType
+SPRawCameraDataType
+SPSASDataType
+SPSerialATADataType
+SPSPIDataType
+SPSmartCardsDataType
+SPSoftwareDataType
+SPStartupItemDataType
+SPStorageDataType
+SPSyncServicesDataType
+SPThunderboltDataType
+SPUSBDataType
+SPNetworkVolumeDataType
+SPAirPortDataType
+```
+
+Dump the output of all available DataTypes into one file.
+
+```sh
+system_profiler SPParallelATADataType SPUniversalAccessDataType SPSecureElementDataType SPApplicationsDataType SPAudioDataType SPBluetoothDataType SPCameraDataType SPCardReaderDataType SPiBridgeDataType SPDeveloperToolsDataType SPDiagnosticsDataType SPDisabledSoftwareDataType SPDiscBurningDataType SPEthernetDataType SPExtensionsDataType SPFibreChannelDataType SPFireWireDataType SPFirewallDataType SPFontsDataType SPFrameworksDataType SPDisplaysDataType SPHardwareDataType SPInstallHistoryDataType SPInternationalDataType SPLegacySoftwareDataType SPNetworkLocationDataType SPLogsDataType SPManagedClientDataType SPMemoryDataType SPNVMeDataType SPNetworkDataType SPPCIDataType SPParallelSCSIDataType SPPowerDataType SPPrefPaneDataType SPPrintersSoftwareDataType SPPrintersDataType SPConfigurationProfileDataType SPRawCameraDataType SPSASDataType SPSerialATADataType SPSPIDataType SPSmartCardsDataType SPSoftwareDataType SPStartupItemDataType SPStorageDataType SPSyncServicesDataType SPThunderboltDataType SPUSBDataType SPNetworkVolumeDataType SPAirPortDataType | tee ~/system_profiler_all_datatypes.txt
+```
+
+See if there are any hits.
+
+```sh
+ggrep -P "0x5AC" system_profiler_all_datatypes.txt 
+ggrep -P "0x343" system_profiler_all_datatypes.txt 
+```
+
+There are, but it's difficult to determine for which DataTypes.
+
+Write the output of each DataType into its own file.
+
+```sh
+sp_out=( $(system_profiler -listDataTypes) )
+sp_datatypes=("${sp_out[@]:2}")
+
+idx=0
+for dt in "${sp_datatypes[@]}"; do
+  echo "${idx}: ${dt}"
+  system_profiler $dt | tee "${dt}.txt"
+  ((idx=idx+1))
+done
+```
+
+Use `rg` to find matches.
+
+```sh
+rg -i "0x5AC" *.txt
+rg -i "0x343" *.txt
+```
+
+They're in `SPLogsDataType.txt`. That's not very useful. It's a dump of a dump of something else.
+
+May need to live with manually updating `mbp_only_complex_mods.json` for Karabiner.
+
+
+--------------------------------------------------------------------------------
+
+### Rabbit hole where I tried to recreate `mkdir -p`
+
+Quick experiment with splitting and iterating a path in shell script.
+
+This was a waste of time, because I'd completely blocked out `mkdir -p` from my mind.
+
+
+#### Define the path string
+
+```sh
+karabiner_complex_config_path="~/.config/karabiner/assets/complex_modifications"
+```
+
+
+#### Splitting the path in bash and zsh
+
+Path splitting in `bash`:
+
+```sh
+IFS='/' read -ra cfg_paths <<< "${karabiner_complex_config_path}"
+```
+
+Path splitting in `zsh`:
+
+```sh
+cfg_paths=( ${(@s:/:)karabiner_complex_config_path} )
+```
+
+
+#### Iterating the array of path names
+
+```sh
+idx=0
+dir_path=""
+for dir in "${cfg_paths[@]}"; do
+  ((idx=idx+1))
+  $dir_path="${dir_path}/${dir}"
+  $local:dir_exists=[ -d "${dir_path}" ] && "already exists" || "is creatable"
+  echo "${idx}: ${dir_path} ${dir_exists}"
+done
+```
+
+
+#### Oops!
+
+...and then I remembered `mkdir -p`
+
+*~fin.*
+
+
+--------------------------------------------------------------------------------
+
+### File permission prefixes
+
+
+#### Drop into the source directory
+
+```sh
+cd "$(chezmoi source-path)"
+```
+
+
+#### Generate test files
+
+Run the following in `irb` or `pry` to see what permissions `chezmoi apply` generates.
+
+```ruby
+def make_chezmoi_file_permission_test_files()
+  (1..3).sum([]) do |n|
+    #["executable", "private", "readonly"]
+    #["private", "readonly", "executable"]
+    ["private", "readonly", "executable", "dot"]
+    .combination(n)
+    .to_a
+  end.each.with_index do |ary, idx|
+    #test_fname = "dot_#{ary.join("_")}_test#{"%02i" % idx}"
+    #test_fname = "#{ary.join("_")}_dot_test#{"%02i" % idx}"
+    test_fname = "#{ary.join("_")}_test#{"%02i" % idx}"
+    #test_fname = "#{ary.reverse.join("_")}_test#{"%02i" % idx}"
+    File.open(test_fname, "w") { |f| f.write(test_fname) }
+  end
+
+  puts "Test files written to current directory: \"#{Dir.pwd}\"\n\n"
+end
+
+make_chezmoi_file_permission_test_files
+```
+
+
+#### Check generated files' permissions
+
+```sh
+chezmoi apply
+ls -l .*_test??
+```
+
+```text
+.rw-r--r--@ 38 blitterated 23 Oct 01:10 .executable_private_readonly_test06
+.rw-r--r--@ 29 blitterated 23 Oct 01:10 .executable_private_test03
+.rw-r--r--@ 30 blitterated 23 Oct 01:10 .executable_readonly_test04
+.rw-r--r--@ 21 blitterated 23 Oct 01:10 .executable_test00
+.rw-r--r--@ 27 blitterated 23 Oct 01:10 .private_readonly_test05
+.rw-r--r--@ 18 blitterated 23 Oct 01:10 .private_test01
+.rw-r--r--@ 19 blitterated 23 Oct 01:10 .readonly_test02
+```
+
+*__WTF?!?!__*
+
+Maybe it's because the `dot_` prefix needs to be last, not first. 
+
+Altered `make_chezmoi_file_permission_test_files()` to move it to the last prefix spot, and reran the test.
+
+```ruby
+    test_fname = "#{ary.join("_")}_dot_test#{"%02i" % idx}"
+```
+
+```text
+.rwxr-xr-x@   21 peteyoung 23 Oct 14:24 .test00
+.rw-------@   18 peteyoung 23 Oct 14:24 .test01
+.r--r--r--@   19 peteyoung 23 Oct 14:24 .test02
+.r--------@   27 peteyoung 23 Oct 14:24 .test05
+.rwxr-xr-x@   29 peteyoung 23 Oct 14:24 private_dot_test03
+.rwxr-xr-x@   38 peteyoung 23 Oct 14:24 private_readonly_dot_test06
+.rwxr-xr-x@   30 peteyoung 23 Oct 14:24 readonly_dot_test04
+```
+
+03, 04, and 06 are not being processed correctly. 
+
+Tried it without the `dot_` prefix beingin the mix.
+
+```ruby
+    test_fname = "#{ary.join("_")}_test#{"%02i" % idx}"
+```
+
+```text
+.rwxr-xr-x@ 34 peteyoung 23 Oct 17:46 private_readonly_test06
+.rwxr-xr-x@ 25 peteyoung 23 Oct 17:46 private_test03
+.rwxr-xr-x@ 26 peteyoung 23 Oct 17:46 readonly_test04
+.rwxr-xr-x@ 17 peteyoung 23 Oct 17:46 test00
+.rw-------@ 14 peteyoung 23 Oct 17:46 test01
+.r--r--r--@ 15 peteyoung 23 Oct 17:46 test02
+.r--------@ 23 peteyoung 23 Oct 17:46 test05
+```
+
+03, 04, and 06 are still not being processed correctly. 
+
+Maybe it's the order of the prefixes?
+I tried reversing the list of prefixes to see if changing prefix' order made a difference.
+
+```ruby
+    test_fname = "#{ary.reverse.join("_")}_test#{"%02i" % idx}"
+```
+
+```text
+.r--r--r--@ 34 peteyoung 23 Oct 18:05 private_executable_test06
+.r--r--r--@ 23 peteyoung 23 Oct 18:05 private_test05
+.rwxr-xr-x@ 17 peteyoung 23 Oct 18:05 test00
+.rw-------@ 14 peteyoung 23 Oct 18:05 test01
+.r--r--r--@ 15 peteyoung 23 Oct 18:05 test02
+.rwx------@ 25 peteyoung 23 Oct 18:05 test03
+.r-xr-xr-x@ 26 peteyoung 23 Oct 18:05 test04
+```
+
+Interestingly, we got 03 and 04, but lost 05.
+Let's compare the original source files with the last batch.
+
+| Generated Source Files             | Generated Configs       | Reverse Generated Configs | Reverse Generated Source Files     |
+| ---------------------------------- | ----------------------- | ------------------------- | ---------------------------------- |
+| executable_test00                  | test00                  | test00                    | executable_test00                  |
+| private_test01                     | test01                  | test01                    | private_test01                     |
+| readonly_test02                    | test02                  | test02                    | readonly_test02                    |
+| executable_private_test03          | private_test03          | test03                    | private_executable_test03          |
+| executable_readonly_test04         | readonly_test04         | test04                    | readonly_executable_test04         |
+| private_readonly_test05            | test05                  | private_test05            | readonly_private_test05            |
+| executable_private_readonly_test06 | private_readonly_test06 | private_executable_test06 | readonly_private_executable_test06 |
+
+Looking at 03 and 04, it appears `private_` and `readonly` need to go before `executable_`.
+And looking at 05, it appears that `private_` needs to go before `readonly`. 
+And don't forget, all the above need to go before `dot_`.
+
+Let's try what we've discovered with the source attributes.
+
+```ruby
+    ["private", "readonly", "executable"]
+...
+    test_fname = "#{ary.join("_")}_test#{"%02i" % idx}"
+```
+
+```text
+.rw-------@ 14 peteyoung 24 Oct 00:29 test00
+.r--r--r--@ 15 peteyoung 24 Oct 00:29 test01
+.rwxr-xr-x@ 17 peteyoung 24 Oct 00:29 test02
+.r--------@ 23 peteyoung 24 Oct 00:29 test03
+.rwx------@ 25 peteyoung 24 Oct 00:29 test04
+.r-xr-xr-x@ 26 peteyoung 24 Oct 00:29 test05
+.r-x------@ 34 peteyoung 24 Oct 00:29 test06
+```
+
+That looks good!
+Let's check the contents of the files.
+
+```sh
+for i in {0..6}; do echo "test0${i}: $(cat test0${i})"; done
+```
+
+```text
+test00: private_test00
+test01: readonly_test01
+test02: executable_test02
+test03: private_readonly_test03
+test04: private_executable_test04
+test05: readonly_executable_test05
+test06: private_readonly_executable_test06
+```
+
+Hell Yeah!
+Now for one last test that adds the `dot_` prefix back into the mix
+
+```ruby
+    ["private", "readonly", "executable", "dot"]
+```
+
+Then list and somewhat sort the files.
+
+```sh
+ls -1 (.|)test?? | sort
+```
+
+```text
+.test03
+.test06
+.test08
+.test09
+.test11
+.test12
+.test13
+test00
+test01
+test02
+test04
+test05
+test07
+test10
+```
+
+That looks promising.
+Let's try using ruby with a regex to list and sort the files.
+
+Here's a monster one-liner for the shell.
+
+```sh
+ruby -e 'Dir.glob("{*,.*}").select { |file| file =~ /\.?test\d{2}/ }.sort_by { |fn| fn.match(/\.?test(\d{2})/)[1].to_i }.each { |fn| puts "#{File.stat(fn).mode.to_s(8)[-3..-1].ljust(6)}#{fn.ljust(10)}#{File.read(fn)}" }'
+```
+
+*- or -*
+
+Run this in `pry`.
+
+```ruby
+rgx = /\.?test(\d{2})/
+Dir.glob("{*,.*}")
+   .select  { |fn| fn =~ rgx }
+   .sort_by { |fn| fn.match(rgx)[1].to_i }
+   .each do |fn|
+      mode = File.stat(fn).mode.to_s(8)[-3..-1]
+      srcf = File.read(fn)
+      puts "#{mode.ljust(6)}#{fn.ljust(10)}#{srcf}"
+   end
+nil
+```
+
+```text
+600   test00    private_test00
+444   test01    readonly_test01
+755   test02    executable_test02
+644   .test03   dot_test03
+400   test04    private_readonly_test04
+700   test05    private_executable_test05
+600   .test06   private_dot_test06
+555   test07    readonly_executable_test07
+444   .test08   readonly_dot_test08
+755   .test09   executable_dot_test09
+500   test10    private_readonly_executable_test10
+400   .test11   private_readonly_dot_test11
+700   .test12   private_executable_dot_test12
+555   .test13   readonly_executable_dot_test13
+```
+
+*__HELL YEAH!!!__*
+
+
+#### Delete test config files chezmoi wrote to `$HOME`
+
+```sh
+rm ~/.*_test??
+```
+
+
+#### Delete generated files from the source directory
+
+```sh
+cd "$(chezmoi source-path)"
+rm ./dot_*_test??
+```
+
+
+#### File Permissions Table
+
+<table>
+  <thead>
+    <tr>
+      <th colspan="3">chezmoi Source Attribute</th>
+      <th colspan="4"><code>$HOME</code></th>
+    <tr>
+      <th>Private</th>
+      <th>Readonly</th>
+      <th>Executable</th>
+      <th>Long Mode</th>
+      <th>Mode</th>
+      <th>File Name</th>
+      <th>Source File Name</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><code>rwxr-xr-x</code></td>
+      <td>755</td>
+      <td><code>.test00</code></td>
+      <td><code>executable_dot_test00</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><code>rw-------</code></td>
+      <td>600</td>
+      <td><code>.test01</code></td>
+      <td><code>private_dot_test01</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><code>r--r--r--</code></td>
+      <td>444</td>
+      <td><code>.test02</code></td>
+      <td><code>readonly_dot_test02</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><code>rwxr-xr-x</code><br/><code>(rwx------)</code></td>
+      <td>755<br/><em>(700)</em></td>
+      <td><code>private_dot_test03</code><br/><code>(.test03)</code></td>
+      <td><code>executable_private_dot_test03</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><code>rwxr-xr-x</code><br/><code>(r-xr-xr-x)</code></td>
+      <td>755<br/><em>(555)</em></td>
+      <td><code>readonly_dot_test04</code><br/><code>(.test04)</code></td>
+      <td><code>executable_readonly_dot_test04</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><code>r--------</code></td>
+      <td>400</td>
+      <td><code>.test05</code></td>
+      <td><code>private_readonly_dot_test05</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><code>rwxr-xr-x</code><br/><code>(r-x------)</code></td>
+      <td>755<br/><em>(500)</em></td>
+      <td><code>private_readonly_dot_test06</code><br/><code>(.test06)</code></td>
+      <td><code>executable_private_readonly_dot_test06</code></td>
+    </tr>
+  </tbody>
+</table>
+
+
+<table>
+  <thead>
+    <tr>
+      <th colspan="4">chezmoi Source Attribute</th>
+      <th colspan="4"><code>$HOME</code></th>
+    <tr>
+      <th>Private</th>
+      <th>Readonly</th>
+      <th>Executable</th>
+      <th>Dotfile</th>
+      <th>Long Mode</th>
+      <th>Mode</th>
+      <th>File Name</th>
+      <th>Source File Name</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><code>rw-------</code></td>
+      <td>600</td>
+      <td><code>test00</code></td>
+      <td><code>private_test00</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><code>r--r--r--</code></td>
+      <td>444</td>
+      <td><code>test01</code></td>
+      <td><code>readonly_test01</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><code>rwxr-xr-x</code></td>
+      <td>755</td>
+      <td><code>test02</code></td>
+      <td><code>executable_test02</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><code>rw-r--r--</code></td>
+      <td>644</td>
+      <td><code>.test03</code></td>
+      <td><code>dot_test03</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><code>r--------</code></td>
+      <td>400</td>
+      <td><code>test04</code></td>
+      <td><code>private_readonly_test04</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><code>rwx------</code></td>
+      <td>700</td>
+      <td><code>test05</code></td>
+      <td><code>private_executable_test05</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><code>rw-------</code></td>
+      <td>600</td>
+      <td><code>.test06</code></td>
+      <td><code>private_dot_test06</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><code>r-xr-xr-x</code></td>
+      <td>555</td>
+      <td><code>test07</code></td>
+      <td><code>readonly_executable_test07</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><code>r--r--r--</code></td>
+      <td>444</td>
+      <td><code>.test08</code></td>
+      <td><code>readonly_dot_test08</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><code>rwxr-xr-x</code></td>
+      <td>755</td>
+      <td><code>.test09</code></td>
+      <td><code>executable_dot_test09</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><code>r-x------</code></td>
+      <td>500</td>
+      <td><code>test10</code></td>
+      <td><code>private_readonly_executable_test10</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><code>r--------</code></td>
+      <td>400</td>
+      <td><code>.test11</code></td>
+      <td><code>private_readonly_dot_test11</code></td>
+    </tr>
+    <tr>
+      <td><strong>X</strong></td>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><code>rwx------</code></td>
+      <td>700</td>
+      <td><code>.test12</code></td>
+      <td><code>private_executable_dot_test12</code></td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><strong>X</strong></td>
+      <td><code>r-xr-xr-x</code></td>
+      <td>555</td>
+      <td><code>.test13</code></td>
+      <td><code>readonly_executable_dot_test13</code></td>
+    </tr>
+  </tbody>
+</table>
+
+
+Here's the Ruby script for generating table rows above from source directory filenames.
+
+```ruby
+SourceAttrs = [ "private_", "readonly_", "executable_", "dot_" ].freeze
+
+LongForms = { 0 => "---", 4 => "r--", 5 => "r-x", 6 => "rw-", 7 => "rwx" }.freeze
+
+def filter_and_sort(files)
+  rgx = /\.?test(\d{2})/
+  files.select { |fn| fn =~ rgx }.sort_by { |fn| fn.match(rgx)[1].to_i }
+end
+
+def make_chezmoi_source_attribute_table_rows(files)
+
+  filter_and_sort(files).each do |fname|
+    src_fname = File.read(fname) # test file's contents are its source file name.
+    mode = File.stat(fname).mode.to_s(8)[-3..-1]
+    perms = mode.chars.map { |n| LongForms[n.to_i] }.join
+
+    sa_cells = SourceAttrs.map do |sa_prefix|
+      if src_fname.include?(sa_prefix)
+        "<td><strong>X</strong></td>" else
+        "<td>&nbsp;</td>" end
+    end
+
+    ind = ' ' * 2
+
+    tbl_cells = (sa_cells + [
+      "<td><code>#{perms}</code></td>",
+      "<td>#{mode}</td>",
+      "<td><code>#{fname}</code></td>",
+      "<td><code>#{src_fname}</code></td>"
+    ]).join("\n#{ind*3}")
+
+    puts [
+      "#{ind*2}<tr>",
+      "#{ind}#{tbl_cells}",
+      "</tr>"
+    ].join("\n#{ind*2}")
+  end
+end
+
+make_chezmoi_source_attribute_table_rows Dir.glob("{*,.*}")
+```
+
+
+--------------------------------------------------------------------------------
 
 
 
