@@ -1825,6 +1825,21 @@ fighead () {
 ```
 
 
+--------------------------------------------------------------------------------
+
+### Getting stuck in a sub-shell with `chezmoi cd`
+
+`chezmoi cd` creates a sub-shell for reasons specified in the docs [here]().
+
+> `chezmoi cd` spawns a shell because it is not possible for a program to change the working directory of its parent process.
+
+Use this alias in your shell instead:
+
+```sh
+alias czcd=cd "$(chezmoi source-path)"
+```
+
+
 
 
 
