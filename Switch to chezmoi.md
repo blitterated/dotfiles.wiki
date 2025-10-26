@@ -1444,10 +1444,14 @@ chezmoi's [Variables docs](https://www.chezmoi.io/reference/templates/variables/
 * ✅ Starship for `bash`.
 * ✅ Move `STM32_PRG_PATH` out of `dot_bashrc` and `dot_zshrc`.
 * ✅ Load hombrew completions for `zsh` in `~/.zsh_local`.
-* Templatize `chezmoi.toml` into `.chemoi.toml.tmpl`.
+* Templatize `chezmoi.toml` into `.chezmoi.toml.tmpl`.
+    * 20251016: Ugh, can't remember why I wanted to do this now. 
+    * 20251021: I think it may have been these:
+        * [twpaynes's .chezmoi.toml.tmpl](https://github.com/twpayne/dotfiles/blob/master/home/.chezmoi.toml.tmpl)
+        * [twpaynes's example .chezmoi.toml.tmpl](https://github.com/twpayne/dotfiles-example/blob/master/.chezmoi.toml.tmpl)
+        * [kahowell's .chezmoi.toml.tmpl](https://github.com/kahowell/dotfiles/blob/main/.chezmoi.toml.tmpl)
 * Use `Windows/link_powershell_configs.ps1` code during run_once script time to link PowerShell 5 and 7.5 configs to same file.
 * `work_google_cloud.sh` is zsh specific. Create one for bash.
-* Figure out what to do with `__lib/source_files.sh`.
 * `~/.zprofile` is empty. Do I need it for anything?
 * Add rc files for POSIX sh, ash, and dash? Fat chance of that happening, it's goofy af.
 
@@ -1455,9 +1459,13 @@ chezmoi's [Variables docs](https://www.chezmoi.io/reference/templates/variables/
 #### Add to chezmoi source directory
 
 * `~/.config/homebrew`
-* Either/or:
-    * `~/.config/karabiner/karabiner.json`
-    * `~/.config/karabiner/assets/complex_modifications/mbp_only_complex_mods.json`
+* `~/.config/karabiner/assets/complex_modifications/mbp_only_complex_mods.json`
+    * `vendor_id` and `product_id` will need to be templated and set to mac model specific values.
+        * Example for 2021 16" MacBook Pro M1 Max:
+
+            "vendor_id": 1452
+            "product_id":835
+
 * `~/.hammerspoon`
 * `~/.config/ghostty`
 * `~/.config/btop/btop.conf`
