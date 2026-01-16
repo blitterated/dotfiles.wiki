@@ -1409,27 +1409,7 @@ mbp_only_complex_mods.json.tmpl
 
 #### Parameterize `mbp_only_complex_mods.json` template with data and variables
 
-
-
-
-
-
-
-
-
-
-## YOU ARE HERE
-
-
-
-
-
-
-
-
-
-
-
+__TODO__
 
 
 ### Find the `vendor_id` and `product_id` for built in MacBook keyboards
@@ -1493,7 +1473,17 @@ system_profiler | tee ~/sysprfl.txt
 
 
 
-## YOU WERE HERE
+
+
+
+
+## Tool Configuration
+
+* fzf
+* ripgrep
+* yazi
+* zoxide
+* bat
 
 
 
