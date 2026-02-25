@@ -31,175 +31,175 @@
 
 ## CaskaydiaMono
 
-![CaskaydiaMono](images/CaskaydiaMono.png "CaskaydiaMono")
+![CaskaydiaMono](images/fonts/CaskaydiaMono.png "CaskaydiaMono")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## CodeNewRoman
 
-![CodeNewRoman](./images/CodeNewRoman.png "CodeNewRoman")
+![CodeNewRoman](images/fonts/CodeNewRoman.png "CodeNewRoman")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## DroidSansM
 
-![DroidSansM](./images/DroidSansM.png "DroidSansM")
+![DroidSansM](images/fonts/DroidSansM.png "DroidSansM")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## FiraCode Mono
 
-![FiraCode_Mono](./images/FiraCode_Mono.png "FiraCode_Mono")
+![FiraCode_Mono](images/fonts/FiraCode_Mono.png "FiraCode_Mono")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## FiraCode
 
-![FiraCode](./images/FiraCode.png "FiraCode")
+![FiraCode](images/fonts/FiraCode.png "FiraCode")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## Hack
 
-![Hack](./images/Hack.png "Hack")
+![Hack](images/fonts/Hack.png "Hack")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## Hasklug
 
-![Hasklug](./images/Hasklug.png "Hasklug")
+![Hasklug](images/fonts/Hasklug.png "Hasklug")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## Inconsolata LGC
 
-![Inconsolata_LGC](./images/Inconsolata_LGC.png "Inconsolata_LGC")
+![Inconsolata_LGC](images/fonts/Inconsolata_LGC.png "Inconsolata_LGC")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## Inconsolata
 
-![Inconsolata](./images/Inconsolata.png "Inconsolata")
+![Inconsolata](images/fonts/Inconsolata.png "Inconsolata")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## Iosevka
 
-![Iosevka](./images/Iosevka.png "Iosevka")
+![Iosevka](images/fonts/Iosevka.png "Iosevka")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## IosevkaTerm
 
-![IosevkaTerm](./images/IosevkaTerm.png "IosevkaTerm")
+![IosevkaTerm](images/fonts/IosevkaTerm.png "IosevkaTerm")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## IosevkaTermSlab
 
-![IosevkaTermSlab](./images/IosevkaTermSlab.png "IosevkaTermSlab")
+![IosevkaTermSlab](images/fonts/IosevkaTermSlab.png "IosevkaTermSlab")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## MesloLGL
 
-![MesloLGL](./images/MesloLGL.png "MesloLGL")
+![MesloLGL](images/fonts/MesloLGL.png "MesloLGL")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## MesloLGLDZ
 
-![MesloLGLDZ](./images/MesloLGLDZ.png "MesloLGLDZ")
+![MesloLGLDZ](images/fonts/MesloLGLDZ.png "MesloLGLDZ")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## MesloLGM
 
-![MesloLGM](./images/MesloLGM.png "MesloLGM")
+![MesloLGM](images/fonts/MesloLGM.png "MesloLGM")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## MesloLGMDZ
 
-![MesloLGMDZ](./images/MesloLGMDZ.png "MesloLGMDZ")
+![MesloLGMDZ](images/fonts/MesloLGMDZ.png "MesloLGMDZ")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## MesloLGS
 
-![MesloLGS](./images/MesloLGS.png "MesloLGS")
+![MesloLGS](images/fonts/MesloLGS.png "MesloLGS")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## MesloLGSDZ
 
-![MesloLGSDZ](./images/MesloLGSDZ.png "MesloLGSDZ")
+![MesloLGSDZ](images/fonts/MesloLGSDZ.png "MesloLGSDZ")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## NotoSans
 
-![NotoSans](./images/NotoSans.png "NotoSans")
+![NotoSans](images/fonts/NotoSans.png "NotoSans")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## NotoSansM
 
-![NotoSansM](./images/NotoSansM.png "NotoSansM")
+![NotoSansM](images/fonts/NotoSansM.png "NotoSansM")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## NotoSerif
 
-![NotoSerif](./images/NotoSerif.png "NotoSerif")
+![NotoSerif](images/fonts/NotoSerif.png "NotoSerif")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## OpenDyslexic
 
-![OpenDyslexic](./images/OpenDyslexic.png "OpenDyslexic")
+![OpenDyslexic](images/fonts/OpenDyslexic.png "OpenDyslexic")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## OpenDyslexicAlt
 
-![OpenDyslexicAlt](./images/OpenDyslexicAlt.png "OpenDyslexicAlt")
+![OpenDyslexicAlt](images/fonts/OpenDyslexicAlt.png "OpenDyslexicAlt")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## OpenDyslexicM
 
-![OpenDyslexicM](./images/OpenDyslexicM.png "OpenDyslexicM")
+![OpenDyslexicM](images/fonts/OpenDyslexicM.png "OpenDyslexicM")
 
 [⬆️](#homebrew-nerd-fonts)
 
 
 ## SauceCodePro
 
-![SauceCodePro](./images/SauceCodePro.png "SauceCodePro")
+![SauceCodePro](images/fonts/SauceCodePro.png "SauceCodePro")
 
 [⬆️](#homebrew-nerd-fonts)
 
@@ -224,7 +224,7 @@ Generate headers and image links:
 ```sh
 for png in *.png; do
   echo "## ${png%.*}"; echo
-  echo "\![${png%.*}](./images/${png} \"${png%.*}\")"
+  echo "\![${png%.*}](images/fonts/${png} \"${png%.*}\")"
   echo; echo;
 done
 ```
