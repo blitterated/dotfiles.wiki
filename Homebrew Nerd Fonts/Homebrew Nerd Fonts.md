@@ -321,6 +321,19 @@ font-victor-mono-nerd-font
 font-zed-mono-nerd-font
 ```
 
+
+### Popular Nerd Fonts not in Homebrew
+
+Found some on [this page](https://typeforyou.org/font-nerd/).
+
+```text
+IBM Plex Mono
+Operator Mono
+Source Code Pro: see font-sauce-code-pro-nerd-font
+Terminus
+```
+
+
 ## Scripts to generate Markdown
 
 These were used to generate the Markdown on this page from the image file names.
@@ -350,16 +363,4 @@ Generate section links:
 for png in *.png; do
   echo "[${png%.*}](${png%.*})"
 done
-```
-
-
-### Popular Nerd Fonts not in Homebrew
-
-Found some on [this page](https://typeforyou.org/font-nerd/).
-
-```text
-IBM Plex Mono
-Operator Mono
-Source Code Pro: see font-sauce-code-pro-nerd-font
-Terminus
 ```
