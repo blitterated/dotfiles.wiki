@@ -235,7 +235,7 @@ cat <<-'FONTS' |
 FONTS
 while read font; do
   echo; echo "INSTALLING BREW FONT: ${font}"
-  brew install ${font} 2>&1 | tee cli_tool_logs/install_nerd_fonts.log
+  brew install ${font} 2>&1 | tee install_nerd_fonts.log
 done
 ```
 
