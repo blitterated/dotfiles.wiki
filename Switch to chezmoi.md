@@ -1710,6 +1710,8 @@ gopass --yes setup --alias chezmoi --create --name "blitterated" --email "blitte
 
 ##### Create a new secret
 
+The docs suggest using `gopass new`, but that forces you through a menu.
+
 ```sh
 gopass new
 ```
@@ -1732,12 +1734,7 @@ Retype Password for the Website:
 ✅ Credentials saved to "websites/HOMEBREW_GITHUB_API_TOKEN/blitterated"
 ```
 
-
-##### Some `gopass` commands
-
-```sh
-gopass ls
-```
+I want to add a an API key, and using `gopass new` left me with a key hierarchy like so:
 
 ```text
 gopass
@@ -1745,6 +1742,96 @@ gopass
     └── HOMEBREW_GITHUB_API_TOKEN/
         └── blitterated
 ```
+
+Gross.
+
+Then I discovered `gopass insert`, and I tried it out with another API key I wanted to add.
+
+```sh
+gopass insert apis/GEMINI_API_KEY
+```
+
+```text
+Enter password for apis/GEMINI_API_KEY: AIis5uchJu1CyJa22MySn3ez38locKPumpzUpIQ
+Retype password for apis/GEMINI_API_KEY: AIis5uchJu1CyJa22MySn3ez38locKPumpzUpIQ
+```
+
+```sh
+gopass show apis/GEMINI_API_KEY
+```
+
+```text
+Secret: apis/GEMINI_API_KEY
+
+AIis5uchJu1CyJa22MySn3ez38locKPumpzUpIQ
+```
+
+My resulting store:
+
+```sh
+gopass ls
+```
+
+```text
+gopass
+└── apis/
+    ├── GEMINI_API_KEY
+    └── HOMEBREW_GITHUB_API_TOKEN/
+        └── blitterated
+```
+
+Here's the fix for `HOMEBREW_GITHUB_API_TOKEN`:
+
+```sh
+gopass rm -r apis/HOMEBREW_GITHUB_API_TOKEN
+```
+
+```text
+Are you sure you would like to recursively delete "apis/HOMEBREW_GITHUB_API_TOKEN"? [y/N/q]: y
+```
+
+```sh
+gopass ls
+```
+
+```text
+gopass
+└── apis/
+    └── GEMINI_API_KEY
+```
+
+```sh
+gopass insert apis/HOMEBREW_GITHUB_API_TOKEN
+```
+
+```text
+Enter password for apis/HOMEBREW_GITHUB_API_TOKEN: ghp_tHeaCtuALpa55w0rdIMl00kiNgFoR
+Retype password for apis/HOMEBREW_GITHUB_API_TOKEN: ghp_tHeaCtuALpa55w0rdIMl00kiNgFoR
+
+```sh
+gopass ls
+```
+
+```text
+gopass
+└── apis/
+    ├── GEMINI_API_KEY
+    └── HOMEBREW_GITHUB_API_TOKEN
+```
+
+```sh
+gopass show HOMEBREW_GITHUB_API_TOKEN
+```
+
+```text
+⚠ Entry "HOMEBREW_GITHUB_API_TOKEN" not found. Starting search...
+✅ Found exact match in "apis/HOMEBREW_GITHUB_API_TOKEN"
+Secret: apis/HOMEBREW_GITHUB_API_TOKEN
+
+ghp_tHeaCtuALpa55w0rdIMl00kiNgFoR
+```
+
+Honestly, there's probably a way to move the key around in gopass. It might even be doable by editing the store's filesystem directly.
 
 
 #### TODO
