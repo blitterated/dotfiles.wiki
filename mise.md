@@ -1,0 +1,173 @@
+# `mise`
+
+## Install `mise` with Homebrew
+
+```sh
+brew install mise
+```
+
+```text
+==> Fetching downloads for: mise
+✔︎ Bottle Manifest mise (2026.4.11)            Downloaded    9.7KB/  9.7KB
+✔︎ Bottle Manifest usage (3.2.0)               Downloaded    7.4KB/  7.4KB
+✔︎ Bottle usage (3.2.0)                        Downloaded    2.9MB/  2.9MB
+✔︎ Bottle mise (2026.4.11)                     Downloaded   33.1MB/ 33.1MB
+==> Installing mise dependency: usage
+==> Pouring usage--3.2.0.arm64_tahoe.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/usage/3.2.0: 13 files, 8.5MB
+==> Pouring mise--2026.4.11.arm64_tahoe.bottle.tar.gz
+==> Caveats
+If you are using fish shell, mise will be activated for you automatically.
+==> Summary
+🍺  /opt/homebrew/Cellar/mise/2026.4.11: 15 files, 88.7MB
+==> Running `brew cleanup mise`...
+Disable this behaviour by setting `HOMEBREW_NO_INSTALL_CLEANUP=1`.
+Hide these hints with `HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
+==> Caveats
+zsh completions have been installed to:
+  /opt/homebrew/share/zsh/site-functions
+==> mise
+If you are using fish shell, mise will be activated for you automatically.
+```
+
+
+## Operations
+
+### Show currently used config paths
+
+```sh
+mise config ls
+```
+
+```text
+Path                                                      Tools
+~/Library/CloudStorage/Dropbox/Articles/Neovim/mise.toml  aqua:LuaLS/lua-language-server
+```
+
+
+### Install a tool
+
+In current project directory:
+
+```sh
+mise use aqua:LuaLS/lua-language-server
+```
+
+```text
+aqua:LuaLS/lua-language-server@3.18.1 extract lua-language-server-3.18.1-darwin-arm64.tar.gz    ✔
+mise ~/Library/CloudStorage/Dropbox/Articles/Neovim/mise.toml tools: aqua:LuaLS/lua-language-server@3.18.1
+```
+
+`mise` will create a `mise.toml` file in the CWD.
+
+```sh
+bat mise.toml
+```
+
+```text
+─────┬──────────────────────────────────────────────────────
+     │ File: mise.toml
+     │ Size: 52 B
+─────┼──────────────────────────────────────────────────────
+   1 │ [tools]
+   2 │ "aqua:LuaLS/lua-language-server" = "latest"
+─────┴──────────────────────────────────────────────────────
+```
+
+Globally
+
+```sh
+mise use --global aqua:LuaLS/lua-language-server
+```
+
+```text
+aqua:LuaLS/lua-language-server@3.18.1 extract lua-language-server-3.18.1-darwin-arm64.tar.gz  ✔
+mise ~/.config/mise/config.toml tools: aqua:LuaLS/lua-language-server@3.18.1
+```
+
+You can find the installed binary for this example in a few versioned folders:
+
+* `${HOME}/.local/share/mise/installs/aqua-lua-ls-lua-language-server/3/bin/lua-language-server`
+* `${HOME}/.local/share/mise/installs/aqua-lua-ls-lua-language-server/3.18/bin/lua-language-server`
+* `${HOME}/.local/share/mise/installs/aqua-lua-ls-lua-language-server/3.18.1/bin/lua-language-server`
+* `${HOME}/.local/share/mise/installs/aqua-lua-ls-lua-language-server/latest/bin/lua-language-server`
+
+
+
+#### Resources
+
+* [`mise use` documentation](https://mise.jdx.dev/dev-tools/#mise-use)
+
+
+### Execute a tool
+
+__Usage:__ `mise exec <TOOL@VERSION>... -- <COMMAND>...`
+
+```sh
+mise x lua-language-server -- lua-language-server
+```
+
+```text
+lua-language-server@3.18.1     extract lua-language-server-3.18.1-darwin-arm64.tar.gz        ✔
+Content-Length: 55
+
+{"jsonrpc":"2.0","method":"$/hello","params":["world"]}
+```
+
+
+### Uninstall a tool
+
+#### In current project directory
+
+```sh
+mise rm aqua:LuaLS/lua-language-server
+```
+
+This will bring up a TUI dialog asking you to verify removal
+
+```text
+remove aqua:LuaLS/lua-language-server@3.18.1 ?
+
+
+   Yes     No     All
+
+←/→ toggle • y/n/a/enter submit
+aqua:LuaLS/lua-language-server@3.18.1
+```
+
+__WARNING:__ This TUI messes with the command's output and history in the terminal. *:cringe:*
+
+On confirmation, `mise` will uninstall the tool, and remove it from the `mise.toml` file in the CWD.
+
+
+```sh
+bat mise.toml
+```
+
+```text
+─────┬──────────────────────────────────────────────────────
+     │ File: mise.toml   <EMPTY>
+     │ Size: 0 B
+─────┴──────────────────────────────────────────────────────
+```
+
+Globally
+
+```sh
+???
+```
+
+
+### View the tool registry
+
+```sh
+mise registry | bat
+```
+
+
+
+
+
+## Resources
+
+* [Installing Mise - Homebrew](https://mise.jdx.dev/installing-mise.html#homebrew)
