@@ -1668,9 +1668,51 @@ ssb   rsa3072 2026-01-18 [E] [expires: 2031-01-17]
 ```
 
 
-##### TODO
+##### Editing the key
 
-* Change expiration with [`gpg --edit-key`](https://www.youtube.com/watch?v=FhwsfH2TpFA&t=137)
+You can enter `gpg`'s interactive prompt to edit the key. You just need to obtain the key's ID first.
+
+```sh
+gpg --list-keys
+```
+
+```text
+[keyboxd]
+---------
+pub   rsa3072 2026-01-18 [SC] [expires: 2031-01-17]
+      BABEFEEDDADABEEFCACADADADEADFACEFADEDEAF
+uid           [ultimate] Pete Young (Blitterated) <blitterated@proton.me>
+sub   rsa3072 2026-01-18 [E] [expires: 2031-01-17]
+```
+
+```sh
+gpg --edit-key BABEFEEDDADABEEFCACADADADEADFACEFADEDEAF
+```
+
+```text
+gpg (GnuPG) 2.4.9; Copyright (C) 2025 g10 Code GmbH
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+
+Secret key is available.
+
+sec  rsa3072/B332B331135DAD5
+     created: 2026-01-18  expires: 2031-01-17  usage: SC
+     trust: ultimate      validity: ultimate
+ssb  rsa3072/1F4273D47B16BEEF
+     created: 2026-01-18  expires: 2031-01-17  usage: E
+[ultimate] (1). Pete Young (Blitterated) <blitterated@proton.me>
+```
+
+```sh
+gpg> passwd
+```
+
+
+__EXAMPLES:__
+
+* [Change expiration with `gpg --edit-key`](https://www.youtube.com/watch?v=FhwsfH2TpFA&t=137)
+* [Change master password with `gpg --edit-key`](https://www.cyberciti.biz/faq/linux-unix-gpg-change-passphrase-command/)
 
 
 #### Setup `gopass`
