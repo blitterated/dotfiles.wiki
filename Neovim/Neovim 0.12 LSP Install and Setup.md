@@ -411,12 +411,6 @@ __TODO__
 
 
 
-
-
-
-
-
-
 ## Resources
 
 * [Sam Natale - Neovim LSP Myth: You DON'T Need Plugins (The 5-Tier Setup)](https://www.youtube.com/watch?v=yI9R13h9IEE)
@@ -424,10 +418,28 @@ __TODO__
 
 
 
+# Appendix
 
-
-# LSP
+## LSP Keybindings
 
 `Shift-K`: Show hover text
 `Ctrl-x, Ctrl-o`: Show completions
 `Ctrl-s`: Show LSP signature help
+
+
+## LSPs and Dependencies
+
+* Lua
+  * `mise use -g aqua:LuaLS/lua-language-server`
+* Bash
+  * `mise x node -- npm i -g bash-language-server`
+  * Deps
+    * Shellcheck
+      * `mise use -g aqua:koalaman/shellcheck`
+    * shfmt
+      * `mise use -g go:mvdan.cc/sh/v3/cmd/shfmt`
+* `mise x node -- npm i -g awk-language-server`
+  * `mise x node -- npm i -g prettier`
+  * `mise x node -- npm i -g prettier-plugin-awk`
+
+
