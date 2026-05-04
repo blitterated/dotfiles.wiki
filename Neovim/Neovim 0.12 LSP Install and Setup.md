@@ -79,7 +79,7 @@ LSPCONFIG
 
 ## Lua
 
-### Install `lua-language-server` with `mise` and Node.js
+### Install `lua-language-server` with `mise`
 
 ```sh
 mise use -g aqua:LuaLS/lua-language-server
@@ -125,7 +125,7 @@ __TODO__
 
 ## Bash
 
-### Install `bash-language-server` with `mise`
+### Install `bash-language-server` with `mise` and Node.js
 
 #### Install `node` and `npm`
 
@@ -217,7 +217,7 @@ done
 ```
 
 
-#### Install `bash-language-server` and dependencies
+#### Install `bash-language-server`
 
 ##### `bash-language-server`
 
