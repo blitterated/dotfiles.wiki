@@ -103,6 +103,15 @@ chezmoi re-add ~/.config/mise/config.toml
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
+#### Use `mise` to run `lua-language-server`
+
+Edit the downloaded config to use `mise` to run `lua-language-server` by changing the command (`cmd`) returned in the table to use:
+
+```lua
+cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
+```
+
+
 ### Enable `lua-language-server` in Neovim
 
 Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
@@ -242,6 +251,15 @@ __PRO-TIP:__ View the `bash-language-server` launch script with the following:
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
+#### Use `mise` to run `bash-language-server`
+
+Edit the downloaded config to use `mise` to run `bash-language-server` by changing the command (`cmd`) returned in the table to use:
+
+```lua
+cmd = { 'mise', 'x', 'node', '--', 'bash-language-server', 'start' },
+```
+
+
 ### Enable `bash-language-server` in Neovim
 
 Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
@@ -304,6 +322,15 @@ added 8 packages in 3s
 
 1. Grab the [default configuration for `awk-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/awk_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
+
+
+#### Use `mise` to run `awk-language-server`
+
+Edit the downloaded config to use `mise` to run `awk-language-server` by changing the command (`cmd`) returned in the table to use:
+
+```lua
+cmd = { 'mise', 'x', 'node', '--', 'awk-language-server' },
+```
 
 
 ### Enable `awk-language-server` in Neovim
