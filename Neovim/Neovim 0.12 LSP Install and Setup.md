@@ -77,6 +77,22 @@ LSPCONFIG
 ```
 
 
+### Install `node` and `npm` with `mise`
+
+```sh
+mise use -g --pin node@lts
+```
+
+```text
+gpg: Signature made Thu Apr 16 02:15:43 2026 CDT
+gpg:                using EDDSA key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+gpg: Good signature from "Antoine du Hamel <antoine.duhamel@platformatic.dev>" [unknown]
+gpg:                 aka "Antoine du Hamel <duhamelantoine1995@gmail.com>" [unknown]
+node@24.15.0                   11.12.1                                                                                    ✔
+mise ~/.config/mise/config.toml tools: node@24.15.0
+```
+
+
 ## Lua
 
 ### Install `lua-language-server` with `mise`
@@ -135,21 +151,6 @@ __TODO__
 ## Bash
 
 ### Install `bash-language-server` with `mise` and Node.js
-
-#### Install `node` and `npm`
-
-```sh
-mise use -g --pin node@lts
-```
-
-```text
-gpg: Signature made Thu Apr 16 02:15:43 2026 CDT
-gpg:                using EDDSA key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
-gpg: Good signature from "Antoine du Hamel <antoine.duhamel@platformatic.dev>" [unknown]
-gpg:                 aka "Antoine du Hamel <duhamelantoine1995@gmail.com>" [unknown]
-node@24.15.0                   11.12.1                                                                                    ✔
-mise ~/.config/mise/config.toml tools: node@24.15.0
-```
 
 
 #### `shellcheck`
