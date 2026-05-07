@@ -99,6 +99,15 @@ You can find the installed binary for this example in a few versioned folders:
 * [`mise use` documentation](https://mise.jdx.dev/dev-tools/#mise-use)
 
 
+### Add a tool's dependencies to config file
+
+
+```toml
+[tools]
+"pipx:ruff" = { version = "latest", depends = ["python"] }
+```
+
+
 ### Execute a tool
 
 __Usage:__ `mise exec <TOOL@VERSION>... -- <COMMAND>...`
