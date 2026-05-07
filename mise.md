@@ -110,7 +110,9 @@ You can find the installed binary for this example in a few versioned folders:
 
 ### Execute a tool
 
-__Usage:__ `mise exec <TOOL@VERSION>... -- <COMMAND>...`
+__Usage:__ `mise exec <TOOL@VERSION> -- <COMMAND>...`
+_- or -_
+__Usage:__ `mise x <TOOL@VERSION> -- <COMMAND>...`
 
 ```sh
 mise x lua-language-server -- lua-language-server
