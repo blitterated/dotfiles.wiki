@@ -8,9 +8,15 @@ This doc assumes that [`chezmoi`](https://www.chezmoi.io/) is being used to mana
 
 `mise` is mostly set up to manage a *project's* dependencies. It *can* manage tool dependencies, but there's a few things to know:
 
-* A "dependency" for a tool is typically another tool, e.g. `python` can use `ruff` for linting if it's installed.
 * There's no `mise` command for managing tool dependencies. It's all done in the config file.
 * The dependencies must have their own entry in the config file's `[Tools]` section.
+* A "dependency" for a tool is typically another tool.
+  * Example: `ruff` depends on `python`:
+
+    ```toml
+    [tools]
+    "pipx:ruff" = { version = "latest", depends = ["python"] }
+    ```
 
 
 ## Prerequisites
