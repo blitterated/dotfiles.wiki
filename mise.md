@@ -180,4 +180,12 @@ mise registry | bat
 
 ## Resources
 
-* [Installing Mise - Homebrew](https://mise.jdx.dev/installing-mise.html#homebrew)
+* Installation
+  * [Installing Mise - Homebrew](https://mise.jdx.dev/installing-mise.html#homebrew)
+* Mise Environment Variables
+  * [Mise Environment Variables](https://mise.jdx.dev/configuration.html#environment-variables)
+    * This is buried in the Configuration/`mise.toml` doc.
+  * [Settings](https://mise.jdx.dev/configuration/settings.html)
+    * More comprehensive list of settings and their associated environment variables
+* Setting MISE_ENV in .miserc.toml
+  * [Setting MISE_ENV in .miserc.toml](https://mise.jdx.dev/configuration/environments.html#setting-mise-env-in-miserc-toml)
