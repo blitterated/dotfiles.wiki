@@ -186,6 +186,126 @@ File locations searched in order of precedence:
 1. System Global: `/etc/mise/miserc.toml`
 
 
+## Best way to manage NodeJS tools with `mise`?
+
+`mise` supports `npm` as a tool backend. See [Backend Architecture/Language Package Managers](https://mise.jdx.dev/dev-tools/backend_architecture.html#language-package-managers)
+
+
+### Test installing NodeJS tools with the `npm` back end and a local `mise.toml`
+
+#### Create test files and folders
+
+```sh
+mkdir mise_and_nodejs && cd $_
+touch mise.toml
+```
+
+
+#### Install tools with the `npm` back end
+
+##### Install `bash-language-server`
+
+```sh
+mise use npm:bash-language-server
+```
+
+The process seemed to be hung, so I killed it
+
+
+##### Install NodeJS
+
+```sh
+mise use node@lts
+```
+
+```text
+node@24.15.0                                  ✔
+mise ~/Development/blitterated/mise_and_nodejs/mise.toml tools: node@24.15.0
+```
+
+```sh
+bat mise.toml
+```
+
+```text
+─────┬────────────────────────────────────────────
+     │ File: mise.toml
+     │ Size: 21 B
+─────┼────────────────────────────────────────────
+   1 │ [tools]
+   2 │ node = "lts"
+─────┴────────────────────────────────────────────
+```
+
+
+##### Rerun the `bash-language-server` install
+
+```sh
+mise use npm:bash-language-server
+```
+
+```text
+npm:bash-language-server@5.6.0   run `npm fund` for details                  ✔
+mise ~/Development/blitterated/mise_and_nodejs/mise.toml tools: npm:bash-language-server@5.6.0
+```
+
+```sh
+bat mise.toml
+```
+
+```text
+─────┬────────────────────────────────────────────
+     │ File: mise.toml
+     │ Size: 59 B
+─────┼────────────────────────────────────────────
+   1 │ [tools]
+   2 │ node = "lts"
+   3 │ "npm:bash-language-server" = "latest"
+─────┴────────────────────────────────────────────
+```
+
+
+##### Install `bash-language-server` dependencies.
+
+Open `mise.toml` in an editor and add `bash-language-server`'s dependencies.
+Change the `"npm:bash-language-server" = "latest"` line to the following:
+
+```toml
+"npm:bash-language-server" = { version = "latest", depends = ["aqua:koalaman/shellcheck", "go:mvdan.cc/sh/v3/cmd/shfmt"] }
+```
+
+```sh
+bat mise.toml
+```
+
+```text
+─────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+     │ File: mise.toml
+     │ Size: 144 B
+─────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   1 │ [tools]
+   2 │ node = "lts"
+   3 │ "npm:bash-language-server" = { version = "latest", depends = ["aqua:koalaman/shellcheck", "go:mvdan.cc/sh/v3/cmd/shfmt"] }
+─────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+```
+
+Run a bare `mise install`
+
+```sh
+mise install
+```
+
+```text
+go:mvdan.cc/sh/v3/cmd/shfmt@3.13.1 install
+```
+
+It upgraded `shfmt`. It's likely because `shfmt` is listed under `[Tools]` in the global `config.toml` for `mise`.
+
+
+
+
+__YOUAREHERE__
+
 
 
 
