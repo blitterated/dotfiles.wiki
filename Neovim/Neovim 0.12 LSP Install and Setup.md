@@ -445,8 +445,23 @@ __TODO__
 `Ctrl-s`: Show LSP signature help
 
 
-## LSPs and Dependencies
+## LSPs and Dependencies List
 
+This is how it looked before I switched from,
+
+    ```sh
+    mise x node -- npm i -g bash-language-server
+    ```
+
+to
+
+    ```sh
+    mise use npm:bash-language-server
+    ```
+
+
+* NodeJS
+  * `mise use node@lts`
 * Lua
   * `mise use -g aqua:LuaLS/lua-language-server`
 * Bash
