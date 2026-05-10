@@ -93,7 +93,6 @@ You can find the installed binary for this example in a few versioned folders:
 * `${HOME}/.local/share/mise/installs/aqua-lua-ls-lua-language-server/latest/bin/lua-language-server`
 
 
-
 #### Resources
 
 * [`mise use` documentation](https://mise.jdx.dev/dev-tools/#mise-use)
