@@ -178,6 +178,23 @@ mise registry | bat
 
 
 
+
+
+
+## What is `.miserc.toml`?
+
+`.miserc.toml` is read before any other configuration files. It's mainly used for setting [`env`](https://mise.jdx.dev/configuration/settings.html#env).
+
+File locations searched in order of precedence:
+
+1. Project: `/.miserc.toml` and `/.config/miserc.toml/` in current directory and parent directories
+1. User Global: `$HOME/.config/mise/miserc.toml`
+1. System Global: `/etc/mise/miserc.toml`
+
+
+
+
+
 ## Resources
 
 * Installation
