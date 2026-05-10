@@ -587,9 +587,9 @@ This is an early-init setting: it must be set in `.miserc.toml`, environment var
 
 #### [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
 
-Type: string[](optional)
-Env: MISE_SHARED_INSTALL_DIRS
-Default: None
+| Param. Type          | Env. Var.                  | Default Value |
+| -------------------- | -------------------------- | ------------- |
+| `string[](optional)` | `MISE_SHARED_INSTALL_DIRS` | None          |
 
 A list of additional directories to search for installed tool versions.
 These directories are checked after the primary install directory (`~/.local/share/mise/installs`) when looking for installed tools.
@@ -598,9 +598,9 @@ They are read-only—mise will never install tools into these directories.
 
 #### [`activate_aggressive`](https://mise.jdx.dev/configuration/settings.html#activate_aggressive)
 
-Type: boolean
-Env: MISE_ACTIVATE_AGGRESSIVE
-Default: false
+| Param. Type  | Env. Var.                  | Default Value |
+| ------------ | -------------------------- | ------------- |
+| `boolean`    | `MISE_ACTIVATE_AGGRESSIVE` | `None`        |
 
 Pushes tools' bin-paths to the front of PATH instead of allowing modifications of PATH after activation to take precedence.
 
