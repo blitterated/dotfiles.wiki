@@ -500,14 +500,15 @@ There are [three ways](https://mise.jdx.dev/configuration/environments.html#conf
 __NOTES:__
 
 * _Can `MISE_ENV` be used with the --global flag?_
-  * Would it be nice to have a `~/.config/mise/config.toml` and a `~/.config/mise/config.neovim.toml` side by side?
-    * Might be better to:
-      * Create a `~/.config/nvim/mise/config.neovim.toml`.
-      * Set `MISE_CEILING_PATHS` to `~/.config/nvim`.
-        * Prevents `mise` from reading config files in and above `~/.config/nvim`, e.g. `~/.config/mise/config.toml`.
-      * Set `MISE_ENV` to `neovim`.
-        * Prevents any other `config.toml` or `mise.toml` from being read.
-        * The CLI flag seems cleaner than tacking `MISE_ENV=foo` in front of commands.
+  * Does having `~/.config/mise/config.toml` and a `~/.config/mise/config.neovim.toml` side by side make sense?
+
+* _A Better Approach:_
+  * Create a `~/.config/nvim/mise/config.neovim.toml`.
+  * Set `MISE_CEILING_PATHS` to `~/.config/nvim`.
+    * Prevents `mise` from reading config files in and above `~/.config/nvim`, e.g. `~/.config/mise/config.toml`.
+  * Set `MISE_ENV` to `neovim`.
+    * Prevents any other `config.toml` or `mise.toml` from being read.
+    * The CLI flag seems cleaner than tacking `MISE_ENV=foo` in front of commands.
 
 
 #### [`ceiling_paths`](https://mise.jdx.dev/configuration/settings.html#ceiling_paths)
