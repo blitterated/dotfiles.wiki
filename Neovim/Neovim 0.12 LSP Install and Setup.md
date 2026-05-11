@@ -433,7 +433,8 @@ __TODO__
 
 * [Sam Natale - Neovim LSP Myth: You DON'T Need Plugins (The 5-Tier Setup)](https://www.youtube.com/watch?v=yI9R13h9IEE)
 * [Install lua-language-server](https://luals.github.io/#neovim-install)
-
+* [How to Set Custom Mise Installs Directory](https://pyk.sh/cookbooks/devtools/mise-custom-installs-dir)
+* [How to Set Up Node.js and pnpm with Mise](https://pyk.sh/cookbooks/devtools/how-to-setup-node-pnpm-with-mise)
 
 
 # Appendix
