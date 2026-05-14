@@ -2,6 +2,288 @@
 
 This doc assumes that [`chezmoi`](https://www.chezmoi.io/) is being used to manage configuration and dot files.
 
+
+## Point `mise` to a specific config file
+
+### Why?
+
+To run LSPs in an isolated context just for Neovim.
+
+The obvious option is to use the global config. However, `mise` [loads the global config as part of the config hierarchy](https://mise.jdx.dev/configuration.html#configuration-hierarchy).
+Anything in the global config will be included unless it's overridden by the project's `mise.toml`.
+
+
+### Settings of Interest
+
+#### [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) & Configuration Environments
+
+The [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) setting enables profile-specific config files such as `.mise.neovim.toml`.
+
+There are [three ways](https://mise.jdx.dev/configuration/environments.html#config-environments) to set the `mise` environment:
+
+1. __CLI flag:__ `-E development` or `--env development`
+1. __Environment variable:__ `MISE_ENV=development`
+1. __`.miserc.toml` file:__ `env = ["development"]`
+
+
+__NOTES:__
+
+* _Can `MISE_ENV` be used with the --global flag?_
+  * Does having `~/.config/mise/config.toml` and a `~/.config/mise/config.neovim.toml` side by side make sense?
+
+* _A Better Approach:_
+  * Create a `~/.config/nvim/mise/config.neovim.toml`.
+  * Set `MISE_CEILING_PATHS` to `~/.config/nvim`.
+    * Prevents `mise` from reading config files in and above `~/.config/nvim`, e.g. `~/.config/mise/config.toml`.
+  * Set `MISE_ENV` to `neovim`.
+    * Prevents any other `config.toml` or `mise.toml` from being read.
+    * The CLI flag seems cleaner than tacking `MISE_ENV=foo` in front of commands.
+
+
+#### [`MISE_INSTALLS_DIR`](https://mise.jdx.dev/directories.html#local-share-mise-installs)
+
+This is where tools are installed to when running `mise install`.
+
+__Default:__ `~/.local/share/mise/installs`
+
+__Example:__ `mise install node@20.0.0` will install to `~/.local/share/mise/installs/node/20.0.0`.
+
+You can set the `MISE_INSTALLS_DIR` environment variable to override this location.
+
+
+#### [`ceiling_paths`](https://mise.jdx.dev/configuration/settings.html#ceiling_paths)
+
+| Param. Type  | Env. Var.            | Default Value |
+| ------------ | -------------------- | ------------- |
+| `string[]`   | `MISE_CEILING_PATHS` | `[]`          |
+
+Directories where mise stops searching for config files.
+
+Setting this to a list of directories will stop the search when one of those directories is reached.
+Config files in the ceiling directory itself are excluded—only directories below it are searched.
+
+This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
+
+See also: [Templates in .miserc.toml](https://mise.jdx.dev/configuration/environments.html#templates-in-miserc-toml)
+
+__NOTES:__
+
+* Seems like a good way to jail Neovim specific `mise` configuration.
+  * Use in conjunction with `global_config_file`, `global_config_root`,
+
+
+#### [`global_config_file`](https://mise.jdx.dev/configuration/settings.html#global_config_file)
+
+| Param. Type        | Env. Var.                 | Default Value |
+| ------------------ | ------------------------- | ------------- |
+| `string(optional)` | `MISE_GLOBAL_CONFIG_FILE` | `$HOME`       |
+
+Path to the global `mise` config file.
+
+This must be an env var.
+
+__NOTES:__
+
+* _What needs to be an env var? The value?_
+
+
+#### [`global_config_root`](https://mise.jdx.dev/configuration/settings.html#global_config_root)
+
+| Param. Type        | Env. Var.                 | Default Value |
+| ------------------ | ------------------------- | ------------- |
+| `string(optional)` | `MISE_GLOBAL_CONFIG_ROOT` | `$HOME`       |
+
+Path which is used as `{{config_root}}` for the global config file.
+
+This must be an env var.
+
+__NOTES:__
+
+* _What needs to be an env var? The value?_
+
+
+#### [`ignored_config_paths`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
+
+| Param. Type  | Env. Var.                   | Default Value |
+| ------------ | --------------------------- | ------------- |
+| `string[]`   | `MISE_IGNORED_CONFIG_PATHS` | `[]`          |
+
+This is a list of config paths that mise will ignore.
+
+This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
+
+See also: [Templates in .miserc.toml](https://mise.jdx.dev/configuration/environments.html#templates-in-miserc-toml)
+
+
+#### [`override_config_filenames`](https://mise.jdx.dev/configuration/settings.html#override_config_filenames)
+
+| Param. Type | Env. Var.                        | Default Value |
+| ------------| -------------------------------- | ------------- |
+| `string[]`  | `MISE_OVERRIDE_CONFIG_FILENAMES` | `[]`          |
+
+If set, `mise` will ignore default config files like `mise.toml` and use these filenames instead.
+
+This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
+
+
+#### [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
+
+| Param. Type          | Env. Var.                  | Default Value |
+| -------------------- | -------------------------- | ------------- |
+| `string[](optional)` | `MISE_SHARED_INSTALL_DIRS` | None          |
+
+A list of additional directories to search for installed tool versions.
+These directories are checked after the primary install directory (`~/.local/share/mise/installs`) when looking for installed tools.
+They are read-only—mise will never install tools into these directories.
+
+
+#### [`activate_aggressive`](https://mise.jdx.dev/configuration/settings.html#activate_aggressive)
+
+| Param. Type  | Env. Var.                  | Default Value |
+| ------------ | -------------------------- | ------------- |
+| `boolean`    | `MISE_ACTIVATE_AGGRESSIVE` | `None`        |
+
+Pushes tools' bin-paths to the front of PATH instead of allowing modifications of PATH after activation to take precedence.
+
+
+### Specify Neovim specific mise directories for configuration and tool installation
+
+Keep Neovim specific `mise` configuration and tool installation directories separate from `mise`'s standard, global directories.
+
+
+#### Standard mise tool installation directories
+
+These are good to have on hand.
+
+| Location          | Path                             | Notes                                  |
+| ----------------- | -------------------------------- | -------------------------------------- |
+| System            | `/usr/local/share/mise/installs` | a.k.a. `MISE_SYSTEM_DATA_DIR/installs` |
+| User              | `~/.local/share/mise/installs`   | a.k.a. the primary install directory   |
+
+References:
+
+* [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#shared_install_dirs)
+* [Shared tools in multi-user containers](https://mise.jdx.dev/mise-cookbook/docker.html#shared-tools-in-multi-user-containers)
+
+
+#### Fetch Neovim configuration and data paths
+
+There's `stdpath()`, in Neovim's Lua API for fetching these paths.
+
+From `:h stdpath`
+
+```text
+stdpath({what})                                                *stdpath()* *E6100*
+    Returns |standard-path| locations of various default files and
+    directories. The locations are driven by |base-directories|
+    which you can configure via |$NVIM_APPNAME| or the `$XDG_…`
+    environment variables.
+
+    {what}       Type    Description
+    cache        String  Cache directory: arbitrary temporary
+                         storage for plugins, etc.
+    config       String  User configuration directory. |init.vim|
+                         is stored here.
+    config_dirs  List    Other configuration directories.
+    data         String  User data directory.
+    data_dirs    List    Other data directories.
+    log          String  Logs directory (for use by plugins too).
+    run          String  Run directory: temporary, local storage
+                 for sockets, named pipes, etc.
+    state        String  Session state: storage for backupdir,
+                 file drafts, |shada|, swap, undo, 'viewdir'.
+
+    Example: vim
+        echo stdpath("config")
+
+            Parameters:
+                ('cache'|'config'|'config_dirs'|'data'|'data_dirs'|'log'|'run'|'state')
+
+            Return:
+                (string|string[])
+```
+
+##### Default Values
+
+...and convenient Neovim commands to fetch them.
+
+|    Key        |    Value                      |    Neovim Lua Command                 |
+| ------------- | ----------------------------- | ---------------------------           |
+| `cache`       | `$HOME/.cache/nvim`           | `lua print(vim.fn.stdpath('cache'))`  |
+| `config`      | `$HOME/.config/nvim`          | `lua print(vim.fn.stdpath('config'))` |
+| `config_dirs` | `/opt/homebrew/etc/xdg/nvim`<br/>`/etc/xdg/nvim` | `lua for k,v in pairs(vim.fn.stdpath('config_dirs')) do print (k,v) end` |
+| `data`        | `$HOME/.local/share/nvim`     | `lua print(vim.fn.stdpath('data'))`   |
+| `data_dirs`   | `/usr/Local/share/nvim`<br/>`/usr/share/nvim`<br/>`/Applications/Ghostty.app/Contents/Resources/ghostty/../nvim` | `lua for k,v in pairs(vim.fn.stdpath('data_dirs')) do print (k,v) end` |
+| `log`         | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('log'))`    |
+| `run`         | `/var/folders/zz/<random_chars>/T/nvim.pete/<random_chars>` | `lua print(vim.fn.stdpath('run'))` |
+| `state`       | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('state'))`  |
+
+
+##### Fetch Neovim's configuration root
+
+```lua
+vim.fn.stdpath('config')
+```
+
+This will allow us to create a configuration directory specifically for `mise` inside Neovim's configuration directory.
+
+
+##### Fetch Neovim's data path
+
+```lua
+vim.fn.stdpath('data')
+```
+
+This will allow us to create a tool installation directory specifically for `mise` inside Neovim's data directory.
+
+
+#### Set environment variables for an LSP's process
+
+[`vim.lsp.ClientConfig`](https://neovim.io/doc/user/lsp/#vim.lsp.ClientConfig) supports `cmd_env`,
+a setting that takes a lua table of environment variables to be set before running `cmd`.
+
+Here's a hypothetical example from an LSP config that would live in `$HOME/.config/nvim/lsp/`.
+
+```lua
+local nvim_config_root = vim.fn.stdpath('config')
+local nvim_tool_install_root = vim.fn.stdpath('data') .. "/mise/installs/"
+
+return {
+  cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
+  cmd_env = {
+    MISE_ENV = { "neovim" }, -- config file must be named config.neovim.toml or mise.neovim.toml
+    MISE_GLOBAL_CONFIG_ROOT = nvim_config_root .. "/mise/", -- force the global config to live under Neovim's config tree.
+    MISE_INSTALLS_DIR = nvim_tool_install_root, -- cleaner install of neovim related tools (LSPs and deps) to a dir under neovim's data dir.
+    MISE_CEILING_PATHS = [ nvim_config_root ], -- prevents merging any config files found above nvim_config_root.
+  },
+  filetypes = { 'lua' },
+}
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Things to Know
 
 ### Tool Dependencies
@@ -477,246 +759,16 @@ mise use npm:bash-language-server
   * `mise x node -- npm i -g prettier-plugin-awk`
 
 
-## How to point `mise` to a specific config file to run LSPs in a context just for Neovim?
-
-### Why?
-
-The obvious option is to use the global config. However, `mise` [loads the global config as part of the config hierarchy](https://mise.jdx.dev/configuration.html#configuration-hierarchy).
-Anything in the global config will be included unless it's overridden by the project's `mise.toml`.
-
-
-### Settings of Interest
-
-#### [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) & Configuration Environments
-
-The [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) setting enables profile-specific config files such as `.mise.neovim.toml`.
-
-There are [three ways](https://mise.jdx.dev/configuration/environments.html#config-environments) to set the `mise` environment:
-
-1. __CLI flag:__ `-E development` or `--env development`
-1. __Environment variable:__ `MISE_ENV=development`
-1. __`.miserc.toml` file:__ `env = ["development"]`
-
-
-__NOTES:__
-
-* _Can `MISE_ENV` be used with the --global flag?_
-  * Does having `~/.config/mise/config.toml` and a `~/.config/mise/config.neovim.toml` side by side make sense?
-
-* _A Better Approach:_
-  * Create a `~/.config/nvim/mise/config.neovim.toml`.
-  * Set `MISE_CEILING_PATHS` to `~/.config/nvim`.
-    * Prevents `mise` from reading config files in and above `~/.config/nvim`, e.g. `~/.config/mise/config.toml`.
-  * Set `MISE_ENV` to `neovim`.
-    * Prevents any other `config.toml` or `mise.toml` from being read.
-    * The CLI flag seems cleaner than tacking `MISE_ENV=foo` in front of commands.
-
-
-#### [`ceiling_paths`](https://mise.jdx.dev/configuration/settings.html#ceiling_paths)
-
-| Param. Type  | Env. Var.            | Default Value |
-| ------------ | -------------------- | ------------- |
-| `string[]`   | `MISE_CEILING_PATHS` | `[]`          |
-
-Directories where mise stops searching for config files.
-
-Setting this to a list of directories will stop the search when one of those directories is reached.
-Config files in the ceiling directory itself are excluded—only directories below it are searched.
-
-This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
-
-See also: [Templates in .miserc.toml](https://mise.jdx.dev/configuration/environments.html#templates-in-miserc-toml)
-
-__NOTES:__
-
-* Seems like a good way to jail Neovim specific `mise` configuration.
-  * Use in conjunction with `global_config_file`, `global_config_root`,
-
-
-#### [`global_config_file`](https://mise.jdx.dev/configuration/settings.html#global_config_file)
-
-| Param. Type        | Env. Var.                 | Default Value |
-| ------------------ | ------------------------- | ------------- |
-| `string(optional)` | `MISE_GLOBAL_CONFIG_FILE` | `$HOME`       |
-
-Path to the global `mise` config file.
-
-This must be an env var.
-
-__NOTES:__
-
-* _What needs to be an env var? The value?_
-
-
-#### [`global_config_root`](https://mise.jdx.dev/configuration/settings.html#global_config_root)
-
-| Param. Type        | Env. Var.                 | Default Value |
-| ------------------ | ------------------------- | ------------- |
-| `string(optional)` | `MISE_GLOBAL_CONFIG_ROOT` | `$HOME`       |
-
-Path which is used as `{{config_root}}` for the global config file.
-
-This must be an env var.
-
-__NOTES:__
-
-* _What needs to be an env var? The value?_
-
-
-#### [`ignored_config_paths`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
-
-| Param. Type  | Env. Var.                   | Default Value |
-| ------------ | --------------------------- | ------------- |
-| `string[]`   | `MISE_IGNORED_CONFIG_PATHS` | `[]`          |
-
-This is a list of config paths that mise will ignore.
-
-This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
-
-See also: [Templates in .miserc.toml](https://mise.jdx.dev/configuration/environments.html#templates-in-miserc-toml)
-
-
-#### [`override_config_filenames`](https://mise.jdx.dev/configuration/settings.html#override_config_filenames)
-
-| Param. Type | Env. Var.                        | Default Value |
-| ------------| -------------------------------- | ------------- |
-| `string[]`  | `MISE_OVERRIDE_CONFIG_FILENAMES` | `[]`          |
-
-If set, `mise` will ignore default config files like `mise.toml` and use these filenames instead.
-
-This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
-
-
-#### [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
-
-| Param. Type          | Env. Var.                  | Default Value |
-| -------------------- | -------------------------- | ------------- |
-| `string[](optional)` | `MISE_SHARED_INSTALL_DIRS` | None          |
-
-A list of additional directories to search for installed tool versions.
-These directories are checked after the primary install directory (`~/.local/share/mise/installs`) when looking for installed tools.
-They are read-only—mise will never install tools into these directories.
-
-
-#### [`activate_aggressive`](https://mise.jdx.dev/configuration/settings.html#activate_aggressive)
-
-| Param. Type  | Env. Var.                  | Default Value |
-| ------------ | -------------------------- | ------------- |
-| `boolean`    | `MISE_ACTIVATE_AGGRESSIVE` | `None`        |
-
-Pushes tools' bin-paths to the front of PATH instead of allowing modifications of PATH after activation to take precedence.
-
-
-### Specify Neovim specific mise directories for configuration and tool installation
-
-Keep Neovim specific `mise` configuration and tool installation directories separate from `mise`'s standard, global directories.
-
-
-#### Standard mise tool installation directories
-
-These are good to have on hand.
-
-| Location          | Path                             | Notes                                  |
-| ----------------- | -------------------------------- | -------------------------------------- |
-| System            | `/usr/local/share/mise/installs` | a.k.a. `MISE_SYSTEM_DATA_DIR/installs` |
-| User              | `~/.local/share/mise/installs`   | a.k.a. the primary install directory   |
-
-References:
-
-* [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#shared_install_dirs)
-* [Shared tools in multi-user containers](https://mise.jdx.dev/mise-cookbook/docker.html#shared-tools-in-multi-user-containers)
-
-
-#### Fetch Neovim configuration and data paths
-
-There's a Lua function in Neovim's API to fetch these paths.
-
-From `:h stdpath`
-
-```text
-stdpath({what})                                                *stdpath()* *E6100*
-    Returns |standard-path| locations of various default files and
-    directories. The locations are driven by |base-directories|
-    which you can configure via |$NVIM_APPNAME| or the `$XDG_…`
-    environment variables.
-
-    {what}       Type    Description
-    cache        String  Cache directory: arbitrary temporary
-                         storage for plugins, etc.
-    config       String  User configuration directory. |init.vim|
-                         is stored here.
-    config_dirs  List    Other configuration directories.
-    data         String  User data directory.
-    data_dirs    List    Other data directories.
-    log          String  Logs directory (for use by plugins too).
-    run          String  Run directory: temporary, local storage
-                 for sockets, named pipes, etc.
-    state        String  Session state: storage for backupdir,
-                 file drafts, |shada|, swap, undo, 'viewdir'.
-
-    Example: vim
-        echo stdpath("config")
-
-            Parameters:
-                ('cache'|'config'|'config_dirs'|'data'|'data_dirs'|'log'|'run'|'state')
-
-            Return:
-                (string|string[])
-```
-
-##### Default Values
-
-...and convenient Neovim commands to fetch them.
-
-|    Key        |    Value                      |    Neovim Lua Command                 |
-| ------------- | ----------------------------- | ---------------------------           |
-| `cache`       | `$HOME/.cache/nvim`           | `lua print(vim.fn.stdpath('cache'))`  |
-| `config`      | `$HOME/.config/nvim`          | `lua print(vim.fn.stdpath('config'))` |
-| `config_dirs` | `/opt/homebrew/etc/xdg/nvim`<br/>`/etc/xdg/nvim` | `lua for k,v in pairs(vim.fn.stdpath('config_dirs')) do print (k,v) end` |
-| `data`        | `$HOME/.local/share/nvim`     | `lua print(vim.fn.stdpath('data'))`   |
-| `data_dirs`   | `/usr/Local/share/nvim`<br/>`/usr/share/nvim`<br/>`/Applications/Ghostty.app/Contents/Resources/ghostty/../nvim` | `lua for k,v in pairs(vim.fn.stdpath('data_dirs')) do print (k,v) end` |
-| `log`         | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('log'))`    |
-| `run`         | `/var/folders/zz/<random_chars>/T/nvim.pete/<random_chars>` | `lua print(vim.fn.stdpath('run'))` |
-| `state`       | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('state'))`  |
-
-
-##### Fetch Neovim's configuration root
-
-```lua
-vim.fn.stdpath('config')
-```
-
-This will allow us to create a configuration directory specifically for `mise` inside Neovim's configuration directory.
-
-
-##### Fetch Neovim's data path
-
-```lua
-vim.fn.stdpath('data')
-```
-
-This will allow us to create a tool installation directory specifically for `mise` inside Neovim's data directory.
-
-
-#### Set environment variables for an LSP's process
-
-[`vim.lsp.ClientConfig`](https://neovim.io/doc/user/lsp/#vim.lsp.ClientConfig) supports `cmd_env`,
-a setting that takes a lua table of environment variables to be set before running `cmd`.
-
-Here's a hypothetical example from an LSP config that would live in `$HOME/.config/nvim/lsp/`.
-
-```lua
-local nvim_config_root = vim.fn.stdpath('config')
-local nvim_tool_install_root = vim.fn.stdpath('data') .. "/mise/installs/"
-
-return {
-  cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
-  cmd_env = {
-    MISE_ENV = { "neovim" }, -- config file must be named config.neovim.toml or mise.neovim.toml
-    MISE_GLOBAL_CONFIG_ROOT = nvim_config_root .. "/mise/", -- force the global config to live under Neovim's config tree.
-    MISE_INSTALLS_DIR = nvim_tool_install_root, -- cleaner install of neovim related tools (LSPs and deps) to a dir under neovim's data dir.
-    MISE_CEILING_PATHS = [ nvim_config_root ], -- prevents merging any config files found above nvim_config_root.
-  },
-  filetypes = { 'lua' },
-}
+## Example `mise.toml` with dependencies
+
+```toml
+[tools]
+node = "lts"
+"aqua:LuaLS/lua-language-server" = "latest"
+"aqua:koalaman/shellcheck"       = "latest"
+"go:mvdan.cc/sh/v3/cmd/shfmt"    = "latest"
+"npm:bash-language-server"       = { version = "latest", depends = ["aqua:koalaman/shellcheck", "go:mvdan.cc/sh/v3/cmd/shfmt"] }
+"npm:prettier"                   = "latest"
+"npm:prettier-plugin-awk"        = { version = "latest", depends = ["npm:prettier"] }
+"npm:npm:prettier-plugin-awk"    = { version = "latest", depends = ["npm:prettier", "npm:prettier-plugin-awk"] }
 ```
