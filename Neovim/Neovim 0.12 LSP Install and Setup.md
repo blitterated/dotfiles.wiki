@@ -80,11 +80,8 @@ __NOTES:__
 
 Path to the global `mise` config file.
 
-This must be an env var.
-
-__NOTES:__
-
-* _What needs to be an env var? The value?_
+This can only be set via the `MISE_GLOBAL_CONFIG_FILE` environment variable.
+The value is the fully qualified path to the desired global config file.
 
 
 #### [`global_config_root`](https://mise.jdx.dev/configuration/settings.html#global_config_root)
@@ -95,11 +92,8 @@ __NOTES:__
 
 Path which is used as `{{config_root}}` for the global config file.
 
-This must be an env var.
-
-__NOTES:__
-
-* _What needs to be an env var? The value?_
+This can only be set via the `MISE_GLOBAL_CONFIG_ROOT` environment variable.
+The value is the fully qualified path to the desired global config file.
 
 
 #### [`ignored_config_paths`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
