@@ -766,3 +766,59 @@ node = "lts"
 "npm:prettier-plugin-awk"        = { version = "latest", depends = ["npm:prettier"] }
 "npm:npm:prettier-plugin-awk"    = { version = "latest", depends = ["npm:prettier", "npm:prettier-plugin-awk"] }
 ```
+
+
+## bashls Error Triage
+
+While mucking about with config files, I ran into an error that prevented the bash-language-server from starting.
+
+This is the startup command specified in `~/.config/nvim/lsp/bashls.lua`:
+
+```toml
+cmd = { 'mise', 'x', 'node', '--', 'bash-language-server', 'start' },
+```
+
+Here's what was in the log file:
+
+```sh
+bat ~/.local/state/nvim/lsp.log
+```
+
+```text
+[ERROR][2026-05-19 10:14:54] ...lar/neovim/0.12.2/share/nvim/runtime/lua/vim/lsp/log.lua:151
+    "rpc"   "mise"  "stderr"
+    mise ERROR "bash-language-server" couldn't exec process: No such file or directory
+    mise ERROR Run with --verbose or MISE_VERBOSE=1 for more information\n"
+```
+
+I added another setting to `~/.config/nvim/lsp/bashls.lua` to enable verbose logging:
+
+```toml
+cmd_env = { MISE_VERBOSE = "1" },
+```
+
+Here's the verbose logging output:
+
+```sh
+bat ~/.local/state/nvim/lsp.log
+```
+
+```text
+[ERROR][2026-05-19 12:28:28] ...lar/neovim/0.12.2/share/nvim/runtime/lua/vim/lsp/log.lua:151
+    "rpc"   "mise"  "stderr"
+    DEBUG Version: 2026.4.25 macos-arm64 (2026-04-28)
+    DEBUG ARGS: mise x node -- bash-language-server start
+    DEBUG [vfox] Getting metadata for yarn
+    DEBUG config: ~/.config/mise/config.toml
+    Error:
+        0: "bash-language-server" couldn't exec process: No such file or directory
+        Location:
+            src/cli/exec.rs:
+        Version:
+            2026.4.25 macos-arm64 (2026-04-28)
+            Backtrace omitted.
+            Run with RUST_BACKTRACE=1 environment variable to display it.
+            Run with RUST_BACKTRACE=full to include source snippets."
+```
+
+Unfortunately, the problem went away on it's own. I believe the error was due to a mildly corrupted terminal session. I'll keep this section for a bit, just in case.
