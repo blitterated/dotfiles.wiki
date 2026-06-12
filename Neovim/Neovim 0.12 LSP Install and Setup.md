@@ -3,19 +3,12 @@
 This doc assumes that [`chezmoi`](https://www.chezmoi.io/) is being used to manage configuration and dot files.
 
 
-## Point `mise` to a specific config file
+## Settings of Interest
 
-### Why?
-
-To run LSPs in an isolated context just for Neovim.
-
-The obvious option is to use the global config. However, `mise` [loads the global config as part of the config hierarchy](https://mise.jdx.dev/configuration.html#configuration-hierarchy).
-Anything in the global config will be included unless it's overridden by the project's `mise.toml`.
+I read the `mise` docs, and these settings looked to be effective for creating a Neovim specific environment for mise.
 
 
-### Settings of Interest
-
-#### [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) & Configuration Environments
+### [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) & Configuration Environments
 
 The [`MISE_ENV`](https://mise.jdx.dev/configuration/settings.html#env) setting enables profile-specific config files such as `.mise.neovim.toml`.
 
@@ -40,7 +33,7 @@ __NOTES:__
     * The CLI flag seems cleaner than tacking `MISE_ENV=foo` in front of commands.
 
 
-#### [`MISE_INSTALLS_DIR`](https://mise.jdx.dev/directories.html#local-share-mise-installs)
+### [`MISE_INSTALLS_DIR`](https://mise.jdx.dev/directories.html#local-share-mise-installs)
 
 This is where tools are installed to when running `mise install`.
 
@@ -51,7 +44,7 @@ __Example:__ `mise install node@20.0.0` will install to `~/.local/share/mise/ins
 You can set the `MISE_INSTALLS_DIR` environment variable to override this location.
 
 
-#### [`ceiling_paths`](https://mise.jdx.dev/configuration/settings.html#ceiling_paths)
+### [`ceiling_paths`](https://mise.jdx.dev/configuration/settings.html#ceiling_paths)
 
 | Param. Type  | Env. Var.            | Default Value |
 | ------------ | -------------------- | ------------- |
@@ -72,7 +65,7 @@ __NOTES:__
   * Use in conjunction with `global_config_file`, `global_config_root`,
 
 
-#### [`global_config_file`](https://mise.jdx.dev/configuration/settings.html#global_config_file)
+### [`global_config_file`](https://mise.jdx.dev/configuration/settings.html#global_config_file)
 
 | Param. Type        | Env. Var.                 | Default Value |
 | ------------------ | ------------------------- | ------------- |
@@ -84,7 +77,7 @@ This can only be set via the `MISE_GLOBAL_CONFIG_FILE` environment variable.
 The value is the fully qualified path to the desired global config file.
 
 
-#### [`global_config_root`](https://mise.jdx.dev/configuration/settings.html#global_config_root)
+### [`global_config_root`](https://mise.jdx.dev/configuration/settings.html#global_config_root)
 
 | Param. Type        | Env. Var.                 | Default Value |
 | ------------------ | ------------------------- | ------------- |
@@ -96,7 +89,7 @@ This can only be set via the `MISE_GLOBAL_CONFIG_ROOT` environment variable.
 The value is the fully qualified path to the desired global config file.
 
 
-#### [`ignored_config_paths`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
+### [`ignored_config_paths`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
 
 | Param. Type  | Env. Var.                   | Default Value |
 | ------------ | --------------------------- | ------------- |
@@ -109,7 +102,7 @@ This is an early-init setting: it must be set in `.miserc.toml`, environment var
 See also: [Templates in .miserc.toml](https://mise.jdx.dev/configuration/environments.html#templates-in-miserc-toml)
 
 
-#### [`override_config_filenames`](https://mise.jdx.dev/configuration/settings.html#override_config_filenames)
+### [`override_config_filenames`](https://mise.jdx.dev/configuration/settings.html#override_config_filenames)
 
 | Param. Type | Env. Var.                        | Default Value |
 | ------------| -------------------------------- | ------------- |
@@ -120,7 +113,7 @@ If set, `mise` will ignore default config files like `mise.toml` and use these f
 This is an early-init setting: it must be set in `.miserc.toml`, environment variables, or CLI flags.
 
 
-#### [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
+### [`shared_install_dirs`](https://mise.jdx.dev/configuration/settings.html#ignored_config_paths)
 
 | Param. Type          | Env. Var.                  | Default Value |
 | -------------------- | -------------------------- | ------------- |
@@ -131,7 +124,7 @@ These directories are checked after the primary install directory (`~/.local/sha
 They are read-only—mise will never install tools into these directories.
 
 
-#### [`activate_aggressive`](https://mise.jdx.dev/configuration/settings.html#activate_aggressive)
+### [`activate_aggressive`](https://mise.jdx.dev/configuration/settings.html#activate_aggressive)
 
 | Param. Type  | Env. Var.                  | Default Value |
 | ------------ | -------------------------- | ------------- |
@@ -140,9 +133,19 @@ They are read-only—mise will never install tools into these directories.
 Pushes tools' bin-paths to the front of PATH instead of allowing modifications of PATH after activation to take precedence.
 
 
+## Isolate `mise` directories, configuration, and tools for Neovim
+
+### Why?
+
+To run LSPs in an isolated context just for Neovim.
+
+The obvious option is to use the global config. However, `mise` [loads the global config as part of the config hierarchy](https://mise.jdx.dev/configuration.html#configuration-hierarchy).
+Anything in the global config will be included unless it's overridden by the project's `mise.toml`.
+
+
 ### Specify Neovim specific mise directories for configuration and tool installation
 
-Keep Neovim specific `mise` configuration and tool installation directories separate from `mise`'s standard, global directories.
+Here's how to isolate `mise` configuration and tool installation directories for Neovim.
 
 
 #### Standard mise tool installation directories
@@ -160,77 +163,6 @@ References:
 * [Shared tools in multi-user containers](https://mise.jdx.dev/mise-cookbook/docker.html#shared-tools-in-multi-user-containers)
 
 
-#### Fetch Neovim configuration and data paths
-
-There's `stdpath()`, in Neovim's Lua API for fetching these paths.
-
-From `:h stdpath`
-
-```text
-stdpath({what})                                                *stdpath()* *E6100*
-    Returns |standard-path| locations of various default files and
-    directories. The locations are driven by |base-directories|
-    which you can configure via |$NVIM_APPNAME| or the `$XDG_…`
-    environment variables.
-
-    {what}       Type    Description
-    cache        String  Cache directory: arbitrary temporary
-                         storage for plugins, etc.
-    config       String  User configuration directory. |init.vim|
-                         is stored here.
-    config_dirs  List    Other configuration directories.
-    data         String  User data directory.
-    data_dirs    List    Other data directories.
-    log          String  Logs directory (for use by plugins too).
-    run          String  Run directory: temporary, local storage
-                 for sockets, named pipes, etc.
-    state        String  Session state: storage for backupdir,
-                 file drafts, |shada|, swap, undo, 'viewdir'.
-
-    Example: vim
-        echo stdpath("config")
-
-            Parameters:
-                ('cache'|'config'|'config_dirs'|'data'|'data_dirs'|'log'|'run'|'state')
-
-            Return:
-                (string|string[])
-```
-
-##### Default Values
-
-...and convenient Neovim commands to fetch them.
-
-|    Key        |    Value                      |    Neovim Lua Command                 |
-| ------------- | ----------------------------- | ---------------------------           |
-| `cache`       | `$HOME/.cache/nvim`           | `lua print(vim.fn.stdpath('cache'))`  |
-| `config`      | `$HOME/.config/nvim`          | `lua print(vim.fn.stdpath('config'))` |
-| `config_dirs` | `/opt/homebrew/etc/xdg/nvim`<br/>`/etc/xdg/nvim` | `lua for k,v in pairs(vim.fn.stdpath('config_dirs')) do print (k,v) end` |
-| `data`        | `$HOME/.local/share/nvim`     | `lua print(vim.fn.stdpath('data'))`   |
-| `data_dirs`   | `/usr/Local/share/nvim`<br/>`/usr/share/nvim`<br/>`/Applications/Ghostty.app/Contents/Resources/ghostty/../nvim` | `lua for k,v in pairs(vim.fn.stdpath('data_dirs')) do print (k,v) end` |
-| `log`         | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('log'))`    |
-| `run`         | `/var/folders/zz/<random_chars>/T/nvim.pete/<random_chars>` | `lua print(vim.fn.stdpath('run'))` |
-| `state`       | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('state'))`  |
-
-
-##### Fetch Neovim's configuration root
-
-```lua
-vim.fn.stdpath('config')
-```
-
-This will allow us to create a configuration directory specifically for `mise` inside Neovim's configuration directory.
-
-
-##### Fetch Neovim's data path
-
-```lua
-vim.fn.stdpath('data')
-```
-
-This will allow us to create a tool installation directory specifically for `mise` inside Neovim's data directory.
-
-
 #### Set environment variables for an LSP's process
 
 [`vim.lsp.ClientConfig`](https://neovim.io/doc/user/lsp/#vim.lsp.ClientConfig) supports `cmd_env`,
@@ -245,37 +177,19 @@ local nvim_tool_install_root = vim.fn.stdpath('data') .. "/mise/installs/"
 return {
   cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
   cmd_env = {
-    MISE_ENV = { "neovim" }, -- config file must be named config.neovim.toml or mise.neovim.toml
-    MISE_GLOBAL_CONFIG_ROOT = nvim_config_root .. "/mise/", -- force the global config to live under Neovim's config tree.
-    MISE_INSTALLS_DIR = nvim_tool_install_root, -- cleaner install of neovim related tools (LSPs and deps) to a dir under neovim's data dir.
-    MISE_CEILING_PATHS = [ nvim_config_root ], -- prevents merging any config files found above nvim_config_root.
+    -- force the global config to live under Neovim's config tree.
+    MISE_GLOBAL_CONFIG_ROOT = nvim_config_root .. "/mise/",
+    MISE_GLOBAL_CONFIG_FILE = nvim_config_root .. "/mise/config/mise.toml",
+
+    -- isolated installs of neovim related tools (LSPs and deps) to a dir under neovim's data dir.
+    MISE_INSTALLS_DIR = nvim_tool_install_root,
+
+    -- prevent merging any config files found above nvim_config_root.
+    MISE_CEILING_PATHS = [ nvim_config_root ],
   },
   filetypes = { 'lua' },
 }
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 ## Things to Know
@@ -295,19 +209,41 @@ return {
     ```
 
 
-## Prerequisites
+## Manual Setup and Installation
+
+### Prerequisites
 
 Set up the following before installing LSPs with `vim.lsp`.
 
 
-### Dev Machine Setup
+#### Dev Machine Setup
+
+##### Install Tools
 
 1. Install [`mise`](https://mise.jdx.dev/getting-started.html).
 1. Install [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter-cli).
 1. In Neovim, install [`nvim-treesitter`](https://github.com/nvim-treesitter/nvim-treesitter).
 
+##### Setup up the Isolated Environment
 
-### Create the `lsp` directory for Neovim/LSP configuration
+Run the following in your shell session to set up the isolated environment.
+
+```sh
+export MISE_GLOBAL_CONFIG_ROOT="${HOME}/.config/nvim/mise"
+export MISE_GLOBAL_CONFIG_FILE="${HOME}/.config/nvim/mise/config/mise.toml"
+export MISE_CEILING_PATHS="${HOME}/.config/nvim/mise"
+export MISE_INSTALLS_DIR="${HOME}/.local/share/nvim"
+```
+
+
+##### Change directories into the isolated `config_root` for `mise`.
+
+```sh
+cd "${HOME}/.config/nvim/mise"
+```
+
+
+#### Create the `lsp` directory for Neovim/LSP configuration
 
 ```sh
 cd "$(chezmoi source-path)/.."
@@ -315,7 +251,7 @@ mkdir home/dot_config/nvim/lsp
 ```
 
 
-### Create `plugin/lsp-config.lua`
+#### Create `plugin/lsp-config.lua`
 
 The initial config contains:
 
@@ -370,7 +306,7 @@ LSPCONFIG
 ```
 
 
-### Install `node` and `npm` with `mise`
+#### Install `node` and `npm` with `mise`
 
 ```sh
 mise use -g --pin node@lts
@@ -381,21 +317,21 @@ gpg: Signature made Thu Apr 16 02:15:43 2026 CDT
 gpg:                using EDDSA key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
 gpg: Good signature from "Antoine du Hamel <antoine.duhamel@platformatic.dev>" [unknown]
 gpg:                 aka "Antoine du Hamel <duhamelantoine1995@gmail.com>" [unknown]
-node@24.15.0                   11.12.1                                                                                    ✔
+node@24.15.0                   11.12.1            ✔
 mise ~/.config/mise/config.toml tools: node@24.15.0
 ```
 
 
-## Lua
+### Lua
 
-### Install `lua-language-server` with `mise`
+#### Install `lua-language-server` with `mise`
 
 ```sh
 mise use -g aqua:LuaLS/lua-language-server
 ```
 
 ```text
-aqua:LuaLS/lua-language-server@3.18.1 extract lua-language-server-3.18.1-darwin-arm64.tar.gz                                         ✔
+aqua:LuaLS/lua-language-server@3.18.1 extract lua-language-server-3.18.1-darwin-arm64.tar.gz             ✔
 mise ~/Library/CloudStorage/Dropbox/Articles/Neovim/mise.toml tools: aqua:LuaLS/lua-language-server@3.18.1
 ```
 
@@ -406,7 +342,7 @@ chezmoi re-add ~/.config/mise/config.toml
 ```
 
 
-### Add Neovim configuration for `lua-language-server`.
+#### Add Neovim configuration for `lua-language-server`.
 
 1. Grab the [default configuration for `lua-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/lua_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
@@ -421,7 +357,7 @@ cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
 ```
 
 
-### Enable `lua-language-server` in Neovim
+#### Enable `lua-language-server` in Neovim
 
 Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
 
@@ -436,17 +372,16 @@ vim.lsp.enable({ "lua_ls" })
 ```
 
 
-### Testing
+#### Testing
 
 __TODO__
 
 
-## Bash
+### Bash
 
-### Install `bash-language-server` with `mise` and Node.js
+#### Install `bash-language-server` dependencies
 
-
-#### `shellcheck`
+##### `shellcheck`
 
 Install:
 
@@ -472,7 +407,7 @@ In /dev/fd/11 line 2:
 ```
 
 
-#### `shfmt`
+##### `shfmt`
 
 Install:
 
@@ -520,9 +455,7 @@ done
 ```
 
 
-#### Install `bash-language-server`
-
-##### `bash-language-server`
+#### Install `bash-language-server` with `mise` and Node.js
 
 ```sh
 mise x node -- npm i -g bash-language-server
@@ -539,13 +472,13 @@ __PRO-TIP:__ View the `bash-language-server` launch script with the following:
         ```
 
 
-### Add Neovim configuration for `bash-language-server`.
+##### Add Neovim configuration for `bash-language-server`.
 
 1. Grab the [default configuration for `bash-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/bashls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-#### Use `mise` to run `bash-language-server`
+##### Configure Neovim to use `mise` to run `bash-language-server`
 
 Edit the downloaded config to use `mise` to run `bash-language-server` by changing the command (`cmd`) returned in the table to use:
 
@@ -554,7 +487,7 @@ cmd = { 'mise', 'x', 'node', '--', 'bash-language-server', 'start' },
 ```
 
 
-### Enable `bash-language-server` in Neovim
+##### Enable `bash-language-server` in Neovim
 
 Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
 
@@ -571,25 +504,14 @@ vim.lsp.enable({ "bashls" })
 __NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$XDG_CONFIG_HOME\nvim\lsp`.
 
 
-### Testing
+##### Testing
 
 __TODO__
 
 
+### AWK
 
-## AWK
-
-### Install `awk-language-server` with `mise`
-
-```sh
-mise x node -- npm i -g awk-language-server
-```
-
-```text
-added 13 packages in 5s
-```
-
-### Install deps for code formatting
+#### Install `awk-language-server` deps for code formatting
 
 [Prettier](https://github.com/prettier/prettier):
 
@@ -612,13 +534,24 @@ added 8 packages in 3s
 ```
 
 
-### Add Neovim configuration for `awk-language-server`.
+#### Install `awk-language-server` with `mise`
+
+```sh
+mise x node -- npm i -g awk-language-server
+```
+
+```text
+added 13 packages in 5s
+```
+
+
+#### Add Neovim configuration for `awk-language-server`.
 
 1. Grab the [default configuration for `awk-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/awk_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-#### Use `mise` to run `awk-language-server`
+##### Use `mise` to run `awk-language-server`
 
 Edit the downloaded config to use `mise` to run `awk-language-server` by changing the command (`cmd`) returned in the table to use:
 
@@ -627,7 +560,7 @@ cmd = { 'mise', 'x', 'node', '--', 'awk-language-server' },
 ```
 
 
-### Enable `awk-language-server` in Neovim
+#### Enable `awk-language-server` in Neovim
 
 Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
 
@@ -641,24 +574,14 @@ Add the following to the above file, and save it.
 vim.lsp.enable({ "awk_ls" })
 ```
 
-### Testing
+#### Testing
 
 __TODO__
 
 
+### Python
 
-
-
-
-
-
-
-
-
-
-## Python
-
-### Install `zuban`
+#### Install `zuban`
 
 ```sh
 TODO
@@ -675,13 +598,13 @@ chezmoi re-add ~/.config/mise/config.toml
 ```
 
 
-### Add Neovim configuration for `zuban`.
+#### Add Neovim configuration for `zuban`.
 
 1. Grab the [default configuration for `zuban`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/zuban.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
 1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-### Enable `zuban` in Neovim
+#### Enable `zuban` in Neovim
 
 Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
 
@@ -696,9 +619,113 @@ vim.lsp.enable({ "zuban" })
 ```
 
 
-### Testing
+#### Testing
 
 __TODO__
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## Automating Setup with Lua
+
+### Fetch Neovim configuration and data paths
+
+There's `stdpath()`, in Neovim's Lua API for fetching these paths.
+
+From `:h stdpath`
+
+```text
+stdpath({what})                                                *stdpath()* *E6100*
+    Returns |standard-path| locations of various default files and
+    directories. The locations are driven by |base-directories|
+    which you can configure via |$NVIM_APPNAME| or the `$XDG_…`
+    environment variables.
+
+    {what}       Type    Description
+    cache        String  Cache directory: arbitrary temporary
+                         storage for plugins, etc.
+    config       String  User configuration directory. |init.vim|
+                         is stored here.
+    config_dirs  List    Other configuration directories.
+    data         String  User data directory.
+    data_dirs    List    Other data directories.
+    log          String  Logs directory (for use by plugins too).
+    run          String  Run directory: temporary, local storage
+                 for sockets, named pipes, etc.
+    state        String  Session state: storage for backupdir,
+                 file drafts, |shada|, swap, undo, 'viewdir'.
+
+    Example: vim
+        echo stdpath("config")
+
+            Parameters:
+                ('cache'|'config'|'config_dirs'|'data'|'data_dirs'|'log'|'run'|'state')
+
+            Return:
+                (string|string[])
+```
+
+#### Default Values
+
+...and convenient Neovim commands to fetch them.
+
+|    Key        |    Value                      |    Neovim Lua Command                 |
+| ------------- | ----------------------------- | ---------------------------           |
+| `cache`       | `$HOME/.cache/nvim`           | `lua print(vim.fn.stdpath('cache'))`  |
+| `config`      | `$HOME/.config/nvim`          | `lua print(vim.fn.stdpath('config'))` |
+| `config_dirs` | `/opt/homebrew/etc/xdg/nvim`<br/>`/etc/xdg/nvim` | `lua for k,v in pairs(vim.fn.stdpath('config_dirs')) do print (k,v) end` |
+| `data`        | `$HOME/.local/share/nvim`     | `lua print(vim.fn.stdpath('data'))`   |
+| `data_dirs`   | `/usr/Local/share/nvim`<br/>`/usr/share/nvim`<br/>`/Applications/Ghostty.app/Contents/Resources/ghostty/../nvim` | `lua for k,v in pairs(vim.fn.stdpath('data_dirs')) do print (k,v) end` |
+| `log`         | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('log'))`    |
+| `run`         | `/var/folders/zz/<random_chars>/T/nvim.blitterated/<random_chars>` | `lua print(vim.fn.stdpath('run'))` |
+| `state`       | `$HOME/.local/state/nvim`     | `lua print(vim.fn.stdpath('state'))`  |
+
+
+#### Fetch Neovim's configuration root
+
+```lua
+vim.fn.stdpath('config')
+```
+
+This will allow us to create a configuration directory specifically for `mise` inside Neovim's configuration directory.
+
+
+#### Fetch Neovim's data path
+
+```lua
+vim.fn.stdpath('data')
+```
+
+This will allow us to create a tool installation directory specifically for `mise` inside Neovim's data directory.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -791,7 +818,7 @@ bat ~/.local/state/nvim/lsp.log
     mise ERROR Run with --verbose or MISE_VERBOSE=1 for more information\n"
 ```
 
-I added another setting to `~/.config/nvim/lsp/bashls.lua` to enable verbose logging:
+I added another setting to XXX to enable verbose logging:
 
 ```toml
 cmd_env = { MISE_VERBOSE = "1" },
