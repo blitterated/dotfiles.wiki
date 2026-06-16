@@ -881,7 +881,7 @@ mise x node -- npm config get prefix
 ```
 
 ```text
-/Users/pete/.local/share/mise/installs/node/24.15.0
+/Users/blitterated/.local/share/mise/installs/node/24.15.0
 ```
 
 Then we can get the path where mise's NodeJS' `npm` installs packages.
@@ -891,7 +891,7 @@ mise x node -- npm list -g --depth=0 | head -1
 ```
 
 ```text
-/Users/pete/.local/share/mise/installs/node/24.15.0/lib
+/Users/blitterated/.local/share/mise/installs/node/24.15.0/lib
 ```
 
 
@@ -903,7 +903,7 @@ We're mainly interested in:
 | ------------------------ | --------------------------------------------------------- | ------------------------------------------------ |
 | mise Global Config       | `/Users/blitterated/.config/mise/config.toml`             | `mise doctor --json | jq -r '.dirs["config"]'`   |
 | Tool Installation Folder | `/Users/blitterated/.local/share/mise/installs`           | `mise doctor --json | jq -r '.dirs["data"]'`     |
-| npm Package Folder       | `/Users/pete/.local/share/mise/installs/node/24.15.0/lib` | `mise x node -- npm list -g --depth=0 | head -1` |
+| npm Package Folder       | `/Users/blitterated/.local/share/mise/installs/node/24.15.0/lib` | `mise x node -- npm list -g --depth=0 | head -1` |
 
 
 
@@ -1010,7 +1010,7 @@ mise x node -- npm list -g --depth=0
 ```
 
 ```text
-/Users/pete/.local/share/mise/installs/node/24.15.0/lib
+/Users/blitterated/.local/share/mise/installs/node/24.15.0/lib
 ├── awk-language-server@0.10.6
 ├── bash-language-server@5.6.0
 ├── corepack@0.34.6
@@ -1061,7 +1061,7 @@ mise x node -- npm list -g --depth=0
 ```
 
 ```text
-/Users/pete/.local/share/mise/installs/node/24.15.0/lib
+/Users/blitterated/.local/share/mise/installs/node/24.15.0/lib
 ├── awk-language-server@0.10.6
 ├── bash-language-server@5.6.0
 ├── corepack@0.34.6
@@ -1115,7 +1115,7 @@ mise x node -- npm list -g --depth=0
 ```
 
 ```text
-/Users/pete/.local/share/mise/installs/node/24.15.0/lib
+/Users/blitterated/.local/share/mise/installs/node/24.15.0/lib
 ├── corepack@0.34.6
 └── npm@11.13.0
 ```
