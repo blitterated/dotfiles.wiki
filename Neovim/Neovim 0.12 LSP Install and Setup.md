@@ -163,7 +163,7 @@ References:
 * [Shared tools in multi-user containers](https://mise.jdx.dev/mise-cookbook/docker.html#shared-tools-in-multi-user-containers)
 
 
-#### Set environment variables for an LSP's process
+#### __EXAMPLE:__ Setting Environment Variables for an LSP's Process
 
 [`vim.lsp.ClientConfig`](https://neovim.io/doc/user/lsp/#vim.lsp.ClientConfig) supports `cmd_env`,
 a setting that takes a lua table of environment variables to be set before running `cmd`.
