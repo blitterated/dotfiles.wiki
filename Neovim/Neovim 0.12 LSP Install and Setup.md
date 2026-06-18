@@ -224,26 +224,37 @@ Set up the following before installing LSPs with `vim.lsp`.
 1. Install [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter-cli).
 1. In Neovim, install [`nvim-treesitter`](https://github.com/nvim-treesitter/nvim-treesitter).
 
+
 ##### Setup up the Isolated Environment
 
 Run the following in your shell session to set up the isolated environment.
 
 ```sh
-export MISE_GLOBAL_CONFIG_ROOT="${HOME}/.config/nvim/mise"
-export MISE_GLOBAL_CONFIG_FILE="${HOME}/.config/nvim/mise/config/mise.toml"
-export MISE_CEILING_PATHS="${HOME}/.config/nvim/mise"
-export MISE_INSTALLS_DIR="${HOME}/.local/share/nvim"
+nvim_config_root="$(nvim -l <( echo "print(vim.fn.stdpath('config'))" ) 2>&1)"
+export MISE_GLOBAL_CONFIG_ROOT="${nvim_config_root}/mise"
+export MISE_GLOBAL_CONFIG_FILE="${nvim_config_root}/mise/config/mise.toml"
+export MISE_CEILING_PATHS="${nvim_config_root}/mise"
+
+nvim_data_dir="$(nvim -l <( echo "print(vim.fn.stdpath('data'))" ) 2>&1)"
+export MISE_INSTALLS_DIR="${nvim_data_dir}/mise"
 ```
 
+
+##### Create config and install directories
+
+```sh
+mkdir -p "$( dirname "${MISE_GLOBAL_CONFIG_FILE}" )"
+mkdir -p "${MISE_INSTALLS_DIR}"
+```
 
 ##### Change directories into the isolated `config_root` for `mise`.
 
 ```sh
-cd "${HOME}/.config/nvim/mise"
+cd "${MISE_GLOBAL_CONFIG_ROOT}"
 ```
 
 
-#### Create the `lsp` directory for Neovim/LSP configuration
+##### Create the `lsp` directory for Neovim/LSP configuration
 
 ```sh
 cd "$(chezmoi source-path)/.."
@@ -251,7 +262,7 @@ mkdir home/dot_config/nvim/lsp
 ```
 
 
-#### Create `plugin/lsp-config.lua`
+##### Create `plugin/lsp-config.lua`
 
 The initial config contains:
 
@@ -306,7 +317,7 @@ LSPCONFIG
 ```
 
 
-#### Install `node` and `npm` with `mise`
+##### Install `node` and `npm` with `mise`
 
 ```sh
 mise use -g --pin node@lts
@@ -697,7 +708,7 @@ stdpath({what})                                                *stdpath()* *E610
 #### Fetch Neovim's configuration root
 
 ```lua
-vim.fn.stdpath('config')
+nvim_config_root="$(nvim -l <( echo "print(vim.fn.stdpath('config'))" ) 2>&1)"
 ```
 
 This will allow us to create a configuration directory specifically for `mise` inside Neovim's configuration directory.
@@ -706,7 +717,7 @@ This will allow us to create a configuration directory specifically for `mise` i
 #### Fetch Neovim's data path
 
 ```lua
-vim.fn.stdpath('data')
+nvim_data_dir="$(nvim -l <( echo "print(vim.fn.stdpath('data'))" ) 2>&1)"
 ```
 
 This will allow us to create a tool installation directory specifically for `mise` inside Neovim's data directory.
@@ -1211,29 +1222,6 @@ node  24.15.0  ~/.config/mise/config.toml  24.15.0
 * [SO: Where does npm install packages?](https://stackoverflow.com/questions/5926672/where-does-npm-install-packages)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Run Lua code in a terminal with `nvim -l`
 
 Why? I want programmatic access to Neovim configuration settings from the shell.
@@ -1275,15 +1263,15 @@ Same as above, but store the paths in variables:
 
 ```sh
 nvim_config_root="$(nvim -l <( echo "print(vim.fn.stdpath('config'))" ) 2>&1)"
-tool_installs_dir="$(nvim -l <( echo "print(vim.fn.stdpath('data'))" ) 2>&1)"
+nvim_data_dir="$(nvim -l <( echo "print(vim.fn.stdpath('data'))" ) 2>&1)"
 
-echo "nvim_config_root:   ${nvim_config_root}"
-echo "tool_installs_dir:  ${tool_installs_dir}"
+echo "nvim_config_root:  ${nvim_config_root}"
+echo "nvim_data_dir:     ${nvim_data_dir}"
 ```
 
 ```text
-nvim_config_root:   /Users/blitterated/.config/nvim
-tool_installs_dir:  /Users/blitterated/.local/share/nvim
+nvim_config_root:  /Users/blitterated/.config/nvim
+nvim_data_dir:     /Users/blitterated/.local/share/nvim
 ```
 
 
@@ -1295,34 +1283,22 @@ export MISE_GLOBAL_CONFIG_ROOT="${nvim_config_root}/mise"
 export MISE_GLOBAL_CONFIG_FILE="${nvim_config_root}/mise/config/mise.toml"
 export MISE_CEILING_PATHS="${nvim_config_root}/mise"
 
-tool_installs_dir="$(nvim -l <( echo "print(vim.fn.stdpath('data'))" ) 2>&1)"
-export MISE_INSTALLS_DIR="${tool_installs_dir}"
+nvim_data_dir="$(nvim -l <( echo "print(vim.fn.stdpath('data'))" ) 2>&1)"
+export MISE_INSTALLS_DIR="${nvim_data_dir}/mise"
 ```
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+```sh
+echo "MISE_GLOBAL_CONFIG_ROOT: ${MISE_GLOBAL_CONFIG_ROOT}"
+echo "MISE_GLOBAL_CONFIG_FILE: ${MISE_GLOBAL_CONFIG_FILE}"
+echo "MISE_CEILING_PATHS:      ${MISE_CEILING_PATHS}"
+echo "MISE_INSTALLS_DIR:       ${MISE_INSTALLS_DIR}"
+```
 
 
 ### References
 
 * [How do you run a Lua function from the Neovim command line?](https://vi.stackexchange.com/questions/46097/how-do-you-run-a-lua-function-from-the-neovim-command-line/46099#46099)
-
-
-
 
 
 #### Help Text from `nvim --help`
