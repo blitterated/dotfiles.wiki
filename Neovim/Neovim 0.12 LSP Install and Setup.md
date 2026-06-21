@@ -364,6 +364,13 @@ explicit_backend = true
 ```
 
 
+##### Add Neovim's mise config to chezmoi repo
+
+```sh
+chezmoi add config/mise.toml
+```
+
+
 ### Lua
 
 #### Install `lua-language-server` with `mise`
@@ -373,14 +380,51 @@ mise use -g aqua:LuaLS/lua-language-server
 ```
 
 ```text
-aqua:LuaLS/lua-language-server@3.18.1 extract lua-language-server-3.18.1-darwin-arm64.tar.gz             ✔
-mise ~/Library/CloudStorage/Dropbox/Articles/Neovim/mise.toml tools: aqua:LuaLS/lua-language-server@3.18.1
+aqua:LuaLS/lua-language-server@3.18.2 extract lua-language-server-3.18.2-darwin-arm64.tar.gz                                                                           ✔
+mise ~/.config/nvim/mise/config/mise.toml tools: aqua:LuaLS/lua-language-server@3.18.2
 ```
+
+Double Check the install.
+
+```sh
+bat -p config/mise.toml
+```
+
+```text
+[tools]
+"aqua:LuaLS/lua-language-server" = "latest"
+node = "24.16.0"
+```
+
+```sh
+ls -l "${MISE_INSTALLS_DIR}"
+```
+
+```text
+drwxr-xr-x@   - blittterated 20 Jun 23:01 aqua-lua-ls-lua-language-server
+drwxr-xr-x@   - blittterated 17 Jun 23:11 node
+.rw-r--r--@ 204 blittterated 20 Jun 23:01 .mise-installs.toml
+```
+
+```sh
+bat -p "${MISE_INSTALLS_DIR}/.mise-installs.toml"
+```
+
+```text
+[aqua-lua-ls-lua-language-server]
+short = "aqua:LuaLS/lua-language-server"
+full = "aqua:LuaLS/lua-language-server"
+explicit_backend = true
+...
+```
+
+
+##### Push config changes into chezmoi repo
 
 Update `mise`'s `config.toml` in the chezmoi repository with the one in `$XDG_CONFIG_HOME/mise`.
 
 ```sh
-chezmoi re-add ~/.config/mise/config.toml
+chezmoi re-add config/mise.toml
 ```
 
 
@@ -392,10 +436,36 @@ chezmoi re-add ~/.config/mise/config.toml
 
 #### Use `mise` to run `lua-language-server`
 
-Edit the downloaded config to use `mise` to run `lua-language-server` by changing the command (`cmd`) returned in the table to use:
+Edit the downloaded config to use `mise` to run `lua-language-server`.
+
+Add the following lines above the final table returned by `lua_ls.lua`.
+
+```lua
+local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
+local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
+```
+
+Change the command (`cmd`) returned in the table to the following:
 
 ```lua
 cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
+```
+
+Ensure the isolated environment by adding the following below the above command:
+
+```lua
+cmd_env = {
+  MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
+  MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
+  MISE_CEILING_PATHS=neovim_mise_config_root,
+  MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
+},
+```
+
+Apply the changes:
+
+```sh
+chezmoi apply
 ```
 
 
@@ -411,6 +481,17 @@ Add the following to the above file, and save it.
 
 ```lua
 vim.lsp.enable({ "lua_ls" })
+```
+
+
+#### Apply config changes with chezmoi
+
+```sh
+chezmoi apply
+```
+
+```text
+xxx
 ```
 
 
