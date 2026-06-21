@@ -258,7 +258,7 @@ cd "${MISE_GLOBAL_CONFIG_ROOT}"
 
 ```sh
 cd "$(chezmoi source-path)/.."
-mkdir home/dot_config/nvim/lsp
+mkdir -p home/dot_config/nvim/lsp
 ```
 
 
@@ -317,19 +317,50 @@ LSPCONFIG
 ```
 
 
-##### Install `node` and `npm` with `mise`
+##### Install node and npm with mise
 
 ```sh
 mise use -g --pin node@lts
 ```
 
 ```text
-gpg: Signature made Thu Apr 16 02:15:43 2026 CDT
+gpg: Signature made Thu May 21 08:19:35 2026 CDT
 gpg:                using EDDSA key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
 gpg: Good signature from "Antoine du Hamel <antoine.duhamel@platformatic.dev>" [unknown]
 gpg:                 aka "Antoine du Hamel <duhamelantoine1995@gmail.com>" [unknown]
-node@24.15.0                   11.12.1            ✔
-mise ~/.config/mise/config.toml tools: node@24.15.0
+node@24.16.0    11.13.0                                              ✔
+mise ~/.config/nvim/mise/config/mise.toml tools: node@24.16.0
+```
+
+Double Check the install.
+
+```sh
+bat -p config/mise.toml
+```
+
+```text
+[tools]
+node = "24.16.0"
+```
+
+```sh
+ls -l "${MISE_INSTALLS_DIR}"
+```
+
+```text
+drwxr-xr-x@  - blitterated 17 Jun 23:11 node
+.rw-r--r--@ 64 blitterated 17 Jun 23:11 .mise-installs.toml
+```
+
+```sh
+bat -p "${MISE_INSTALLS_DIR}/.mise-installs.toml"
+```
+
+```text
+[node]
+short = "node"
+full = "core:node"
+explicit_backend = true
 ```
 
 
