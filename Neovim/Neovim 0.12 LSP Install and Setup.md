@@ -1286,7 +1286,7 @@ node                            24.15.0  ~/.config/mise/config.toml  24.15.0
 ```
 
 
-#### Delete npm packages
+#### Uninstall mise managed LSP tools:
 
 Do this in a directory with no other mise config file in itself or its children.
 
@@ -1317,7 +1317,7 @@ mise removed: LuaLS/lua-language-server from ~/.config/mise/config.toml
 
 #### Confirm Uninstallation
 
-Finally, double check what's currently installed by npm against the previous snapshot.
+Finally, double check what's currently installed by mise against the previous snapshot.
 
 ```sh
 mise ls -g
