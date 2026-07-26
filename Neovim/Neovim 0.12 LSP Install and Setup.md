@@ -279,6 +279,20 @@ nvmise () {
 
 ##### Create config and install directories
 
+First, `source` your shell's `rc` file with the `nvmise` function.
+
+```sh
+source ~/.bashrc
+```
+
+_-- or --_
+
+```sh
+source ~/.zshrc
+```
+
+Then, create the directories using the populated environment variables.
+
 ```sh
 mkdir -p "$( dirname "${MISE_GLOBAL_CONFIG_FILE}" )"
 mkdir -p "${MISE_INSTALLS_DIR}"
