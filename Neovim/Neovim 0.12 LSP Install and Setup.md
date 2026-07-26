@@ -298,6 +298,7 @@ mkdir -p "$( dirname "${MISE_GLOBAL_CONFIG_FILE}" )"
 mkdir -p "${MISE_INSTALLS_DIR}"
 ```
 
+
 ##### Change directories into the isolated `config_root` for `mise`.
 
 ```sh
@@ -575,7 +576,19 @@ index d062c5216a1beffea58942b5b4c6b5faa3d08405..bc780a5a47f5e82844a1fb2f9c54714e
 
 #### Testing
 
-__TODO__
+##### Enable the isolated environment
+
+Load the isolated mise environment:
+
+```sh
+eval "$(nvmise setup)"
+```
+
+
+# YOU ARE HERE
+
+
+
 
 
 ### Bash
