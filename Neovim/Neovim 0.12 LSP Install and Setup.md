@@ -1420,6 +1420,207 @@ node  24.15.0  ~/.config/mise/config.toml  24.15.0
 ```
 
 
+#### Ha Ha! Joke's on you! They're still installed
+
+I tried running `lua_ls` with mise, and it still worked.
+
+I cleaned out mise's global `installs`, `downloads`, and `shims` directories by hand.
+
+1. The `installs` directory
+
+   ```sh
+   # Jump into global mise tool installation directory.
+   cd ~/.local/share/mise/installs
+
+   # Delete the actual installs.
+   rm -rf aqua-koalaman-shellcheck
+   rm -rf aqua-lua-ls-lua-language-server
+   rm -rf go-mvdan-cc-sh-v3-cmd-shfmt
+   rm -rf lua-language-server
+   rm -rf lua-ls
+   rm -rf npm-bash-language-server
+   rm -rf ruby
+   rm -rf shellcheck
+   rm -rf shfmt
+   ```
+
+1. The `installs/.mise-installs.toml` file
+
+   I opened the `installs/.mise-installs.toml` file in Neovim and deleted all sections except for NodeJS.
+
+   ```sh
+   nvim ~/.local/share/mise/installs/.mise-installs.toml
+   ```
+
+   The remaining NodeJS section:
+
+   ```toml
+   [node]
+   short = "node"
+   full = "core:node"
+   explicit_backend = true
+   ```
+
+   List of deleted sections:
+
+   ```toml
+   [aqua-koalaman-shellcheck]
+   short = "aqua:koalaman/shellcheck"
+   full = "aqua:koalaman/shellcheck"
+   explicit_backend = true
+
+   [aqua-lua-ls-lua-language-server]
+   short = "aqua:LuaLS/lua-language-server"
+   full = "aqua:LuaLS/lua-language-server"
+   explicit_backend = true
+
+   [go-mvdan-cc-sh-v3-cmd-shfmt]
+   short = "go:mvdan.cc/sh/v3/cmd/shfmt"
+   full = "go:mvdan.cc/sh/v3/cmd/shfmt"
+   explicit_backend = true
+
+   [lua-language-server]
+   short = "lua-language-server"
+   full = "aqua:LuaLS/lua-language-server"
+   explicit_backend = false
+
+   [lua-ls]
+   short = "lua_ls"
+   full = "aqua:LuaLS/lua-language-server"
+   explicit_backend = false
+
+   [npm-bash-language-server]
+   short = "npm:bash-language-server"
+   full = "npm:bash-language-server"
+   explicit_backend = true
+
+   [ruby]
+   short = "ruby"
+   full = "core:ruby"
+   explicit_backend = true
+
+   [shellcheck]
+   short = "shellcheck"
+   full = "aqua:koalaman/shellcheck"
+   explicit_backend = false
+
+   [shfmt]
+   short = "shfmt"
+   full = "aqua:mvdan/sh"
+   explicit_backend = false
+   ```
+
+1. The `downloads` directory
+
+   ```sh
+   # Jump into global mise tool downloads directory.
+   cd ~/.local/share/mise/downloads
+
+   # Delete the actual installs.
+   rm -rf aqua-koalaman-shellcheck
+   rm -rf aqua-lua-ls-lua-language-server
+   rm -rf go-mvdan-cc-sh-v3-cmd-shfmt
+   rm -rf lua-language-server
+   rm -rf lua-ls
+   rm -rf npm-bash-language-server
+   rm -rf ruby
+   rm -rf shellcheck
+   rm -rf shfmt
+   ```
+
+1. The `shims` directory
+
+   Finally, I cleaned out the `shims` directory, but it got tricky because there's
+   multiple shims per tool. I needed to keep the NodeJS shims intact.
+
+   ```sh
+   # Jump into global mise shims directory.
+   cd ~/.local/share/mise/shims
+
+   # Delete the non-NodeJS shims.
+   rm bash-language-server
+   rm bundle
+   rm bundler
+   rm erb
+   rm gem
+   rm irb
+   rm lua-language-server
+   rm minitest
+   rm racc
+   rm rake
+   rm rbs
+   rm rdbg
+   rm rdoc
+   rm ri
+   rm ruby
+   rm shellcheck
+   rm shfmt
+   rm syntax_suggest
+   rm test-unit
+   rm typeprof
+   ```
+
+   It looks like these soft linked shims were the missing link that lead to my confusion.
+   They all point to `/opt/homebrew/bin/mise` which must be looking at the invocation and
+   then running the installed tool despite being previously "removed."
+
+   ```text
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 bash-language-server -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 bundle -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 bundler -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 18 May 10:00 corepack -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 erb -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 gem -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 irb -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 20 Jun 23:01 lua-language-server -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 minitest -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 18 May 10:00 node -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 18 May 10:00 npm -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 18 May 10:00 npx -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 racc -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 rake -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 rbs -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 rdbg -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 rdoc -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 ri -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 ruby -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 shellcheck -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 shfmt -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 syntax_suggest -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 test-unit -> /opt/homebrew/bin/mise
+   lrwxr-xr-x@ - blitterated 22 Jun 16:34 typeprof -> /opt/homebrew/bin/mise
+   ```
+
+   It was somewhat tricky to determine what shim went with which install, but here's what I found out.
+
+   | Tool                 | Shim                 |
+   | -------------------- | -------------------- |
+   | bash-language-server | bash-language-server |
+   | bash-language-server | shellcheck           |
+   | bash-language-server | shfmt                |
+   | lua-language-server  | lua-language-server  |
+   | NodeJS               | corepack             |
+   | NodeJS               | node                 |
+   | NodeJS               | npm                  |
+   | NodeJS               | npx                  |
+   | Ruby                 | bundle               |
+   | Ruby                 | bundler              |
+   | Ruby                 | erb                  |
+   | Ruby                 | gem                  |
+   | Ruby                 | irb                  |
+   | Ruby                 | minitest             |
+   | Ruby                 | racc                 |
+   | Ruby                 | rake                 |
+   | Ruby                 | rbs                  |
+   | Ruby                 | rdbg                 |
+   | Ruby                 | rdoc                 |
+   | Ruby                 | ri                   |
+   | Ruby                 | ruby                 |
+   | Ruby                 | syntax_suggest       |
+   | Ruby                 | test-unit            |
+   | Ruby                 | typeprof             |
+
+
 ### References
 
 * [SO: Where does npm install packages?](https://stackoverflow.com/questions/5926672/where-does-npm-install-packages)
