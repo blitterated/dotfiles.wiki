@@ -279,25 +279,10 @@ nvmise () {
 
 ##### Create config and install directories
 
-First, `source` your shell's `rc` file with the `nvmise` function.
-
-```sh
-source ~/.bashrc
-```
-
-_-- or --_
-
-```sh
-source ~/.zshrc
-```
-
-Then, create the directories using the populated environment variables.
-
 ```sh
 mkdir -p "$( dirname "${MISE_GLOBAL_CONFIG_FILE}" )"
 mkdir -p "${MISE_INSTALLS_DIR}"
 ```
-
 
 ##### Change directories into the isolated `config_root` for `mise`.
 
@@ -578,11 +563,34 @@ index d062c5216a1beffea58942b5b4c6b5faa3d08405..bc780a5a47f5e82844a1fb2f9c54714e
 
 ##### Enable the isolated environment
 
+Source your updated rc file from _"Setup up the Isolated Environment"_ above:
+
+```sh
+source ~/.bashrc
+```
+
+or
+
+```sh
+source ~/.zshrc
+```
+
 Load the isolated mise environment:
 
 ```sh
 eval "$(nvmise setup)"
 ```
+
+
+##### XXX
+
+```sh
+mise x lua_ls -- lua-language-server
+```
+
+
+
+
 
 
 # YOU ARE HERE
