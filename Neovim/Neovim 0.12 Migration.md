@@ -41,7 +41,6 @@ require(‘vim._core.ui2’).enable({})
 ```
 
 
+## Find a better way to insert emojis besides yank & paste
 
-
-
-❌⏳
+✅❌⏳
