@@ -1272,7 +1272,10 @@ We're going to leave NodeJS installed in mise's global environment.
 | Lua  | LSP  | lua-language-server  | `mise use -g aqua:LuaLS/lua-language-server`           |
 
 
-### Uninstall LSP related packages from mise's global npm packages
+### Uninstall global LSP related packages installed using npm.
+
+I naively installed these packages using the NodeJS instance installed by mise.
+I should have used the npm backend that mise supplies us instead.
 
 #### Package Snapshot
 
@@ -1343,7 +1346,7 @@ mise x node -- npm list -g --depth=0
 ```
 
 
-### Uninstall LSP related packages from mise's global npm packages
+### Uninstall global LSP related packages installed using mise backends.
 
 #### Package Snapshot
 
@@ -1428,7 +1431,7 @@ node  24.15.0  ~/.config/mise/config.toml  24.15.0
 ```
 
 
-#### Ha Ha! Joke's on you! They're still installed
+### Ha Ha! Joke's on you! They're still installed
 
 I tried running `lua_ls` with mise, and it still worked.
 
