@@ -6,8 +6,8 @@
 
 * Config Files
   * ⏳ Migrate LSPs
-    * ✅ awk_ls
-    * ✅ bashls
+    * awk_ls
+    * bashls
     * ✅ lua_ls
     * marksman
     * pylsp
