@@ -1050,7 +1050,7 @@ bat ~/.local/state/nvim/lsp.log
     mise ERROR Run with --verbose or MISE_VERBOSE=1 for more information\n"
 ```
 
-I added another setting to XXX to enable verbose logging:
+I added another setting to `~/.config/nvim/lsp/bashls.lua` to enable verbose logging:
 
 ```toml
 cmd_env = { MISE_VERBOSE = "1" },
