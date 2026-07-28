@@ -1,5 +1,13 @@
 #! /usr/bin/ruby
 
+# mkczsrcattrtr.rb
+#
+# Make (mk) chezmoi (cz) source (src) attribute (attr) table rows (tr).
+#
+# This script generates Markdown table rows of chezmoi source attributes.
+# It was used to generate the Markdown table in the "File Permissions Table"
+# section of "Switch to chezmoi.md".
+
 SourceAttrs = [ "private_", "readonly_", "executable_", "dot_" ].freeze
 
 LongForms = { 0 => "---", 4 => "r--", 5 => "r-x", 6 => "rw-", 7 => "rwx" }.freeze
