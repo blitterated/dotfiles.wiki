@@ -1,4 +1,15 @@
-#! /usr/bin/rub
+#! /usr/bin/ruby
+
+# cz_prefixes.rb
+#
+# This script was intended to automate testing of chezmoi's source
+# attribute filename prefixes because the order in which they appear
+# in the filename matters. I'm not sure why.
+#
+# Most of the work was done in pry, and the understanding of the
+# correct ordering was gleaned before this script was finished.
+# I haven't found a reason to complete it yet, but it's good for
+# refreshing the memory.
 
 # These are in the correct order
 SourceAttrs = [ "private", "readonly", "executable", "dot" ]
