@@ -1,5 +1,9 @@
 # Mason LSP Install Triage
 
+__WARNING:__ This document is obsolete. It represents the initial approach to migrating LSPs to Neovim 0.12.
+I later went with vim.pack. See the "Neovim 0.12 LSP Install and Setup.md" document instead.
+
+
 ## All Reported Errors
 
 ```text
