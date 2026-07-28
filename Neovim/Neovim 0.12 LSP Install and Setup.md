@@ -601,23 +601,6 @@ mise x lua_ls -- lua-language-server
 # YOU ARE HERE
 
 
-## FUCK FUCK FUCK!!!
-
-I just noticed this folder structure while doing more global mise cleanup:
-
-```
-~/.local/share/mise
-├── downloads
-├── installs
-├── migrations
-└── shims
-```
-
-The Neovim specific install folder for Neovim doesn't have this structure.
-It's basically just `~/.local/share/mise/downloads`.
-I may need to create that folder structure.
-
-
 
 
 
@@ -1100,3 +1083,20 @@ bat ~/.local/state/nvim/lsp.log
 Unfortunately, the problem went away on it's own. I believe the error was due to a mildly corrupted terminal session. I'll keep this section for a bit, just in case.
 
 
+## Folder structure and MISE_GLOBAL_CONFIG_ROOT
+
+I just noticed this folder structure while doing more global mise cleanup:
+
+```
+~/.local/share/mise
+├── downloads
+├── installs
+├── migrations
+└── shims
+```
+
+The Neovim specific install folder specified by `MISE_GLOBAL_CONFIG_ROOT` for Neovim doesn't have this structure.
+It's basically just `~/.local/share/mise/downloads`.
+
+I thought I may need to create that folder structure, but it looks like mise still uses the global `downloads`,
+`migrations`, and `shims` directories. I didn't see any config file settings or env vars to do otherwise.
