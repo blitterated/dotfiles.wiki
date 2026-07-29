@@ -231,6 +231,9 @@ Add the following to your shell's startup file, e.g. `.bashrc` or `.zshrc`:
 
 ```sh
 nvmise () {
+  # Default to "setup" if no sub-command given.
+  local command = ${1:-setup}
+
   case $1 in
     help)    # Display a help synopsis, then exit.
       cat <<-'HELPDOC'
