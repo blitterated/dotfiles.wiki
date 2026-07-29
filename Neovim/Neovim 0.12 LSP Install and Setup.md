@@ -562,54 +562,21 @@ index d062c5216a1beffea58942b5b4c6b5faa3d08405..bc780a5a47f5e82844a1fb2f9c54714e
 ```
 
 
-#### Testing
+#### Quick Testing
 
-##### Enable the isolated environment
-
-Source your updated rc file from _"Setup up the Isolated Environment"_ above:
+Open a Lua file in Neovim.
 
 ```sh
-source ~/.bashrc
+nvim ~/.config/nvim/lsp/lua_ls.lua
 ```
 
-or
+Run the following in Neovim's Command Mode.
 
-```sh
-source ~/.zshrc
+```text
+checkhealth vim.lsp
 ```
 
-Load the isolated mise environment:
-
-```sh
-eval "$(nvmise setup)"
-```
-
-Change into the new global config root to avoid using the system's global config root.
-
-```sh
-cd "${MISE_GLOBAL_CONFIG_ROOT}"
-```
-
-
-##### Test lua-ls
-
-```sh
-mise x lua_ls -- lua-language-server
-```
-
-
-
-
-
-# YOU ARE HERE
-
-
-
-
-
-
-
-
+You should see populated sections for "vim.lsp: Active Features" and "vim.lsp: Active Clients".
 
 
 ### Bash
