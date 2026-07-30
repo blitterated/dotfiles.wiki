@@ -624,33 +624,35 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
 
 ### Bash Language Server
 
-#### Install `bash-language-server` dependencies
+#### `shellcheck`
 
-##### `shellcheck`
+bash-language-server uses `shellcheck` for linting.
 
-Install:
+1. Installation
 
-```sh
-mise use -g aqua:koalaman/shellcheck
-```
+   ```sh
+   mise use aqua:koalaman/shellcheck
+   ```
 
-```text
-aqua:koalaman/shellcheck@0.11.0 extract shellcheck-v0.11.0.darwin.aarch64.tar.xz                                                            ✔
-mise ~/.config/mise/config.toml tools: aqua:koalaman/shellcheck@0.11.0
-```
+   ```text
+   aqua:koalaman/shellcheck@0.11.0 extract shellcheck-v0.11.0.darwin.aarch64.tar.xz                                                                        ✔
+   mise ~/.config/nvim/mise/mise.toml tools: aqua:koalaman/shellcheck@0.11.0
+   ```
 
-Test:
+1. Quick Test
 
-```sh
-mise x shellcheck -- shellcheck <( echo -n "#! /usr/bin/env bash\n(( 1 + 2.0 ))" )
-```
+   ```sh
+   mise x shellcheck -- shellcheck <( echo -n "#! /usr/bin/env bash\n(( 1 + 2.0 ))" )
+   ```
 
-```text
-In /dev/fd/11 line 2:
-(( 1 + 2.0 ))
-       ^-^ SC2079 (error): (( )) doesn't support decimals. Use bc or awk.
-```
+   ```text
+   In /dev/fd/11 line 2:
+   (( 1 + 2.0 ))
+          ^-^ SC2079 (error): (( )) doesn't support decimals. Use bc or awk.
 
+   For more information:
+     https://www.shellcheck.net/wiki/SC2079 -- (( )) doesn't support decimals. U...
+   ```
 
 ##### `shfmt`
 
