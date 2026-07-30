@@ -459,7 +459,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
 #### Install `lua-language-server` with `mise`
 
 ```sh
-mise use -g aqua:LuaLS/lua-language-server
+mise use aqua:LuaLS/lua-language-server
 ```
 
 ```text
