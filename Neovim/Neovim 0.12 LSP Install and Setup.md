@@ -654,106 +654,95 @@ bash-language-server uses `shellcheck` for linting.
      https://www.shellcheck.net/wiki/SC2079 -- (( )) doesn't support decimals. U...
    ```
 
-##### `shfmt`
 
-Install:
+#### `shfmt`
 
-Went with the `go` backend because it appears to install only `shfmt` from [`mvdan/sh`](https://github.com/mvdan/sh).
+1. Installation
 
-* `aqua:mvdan/sh`
-* `asdf:luizm/asdf-shfmt`
-* `go:mvdan.cc/sh/v3/cmd/shfmt`
+   Went with the `go` backend because it appears to install only `shfmt` from [`mvdan/sh`](https://github.com/mvdan/sh).
 
-```sh
-mise use -g go:mvdan.cc/sh/v3/cmd/shfmt
-```
+   * `aqua:mvdan/sh`
+   * `asdf:luizm/asdf-shfmt`
+   * `go:mvdan.cc/sh/v3/cmd/shfmt`
 
-```text
-go: downloading mvdan.cc/sh/v3 v3.13.1
-go: downloading mvdan.cc/sh v2.6.4+incompatible
-go: downloading mvdan.cc/editorconfig v0.3.0
-go: downloading github.com/rogpeppe/go-internal v1.14.1
-go: downloading golang.org/x/term v0.41.0
-go: downloading github.com/google/renameio/v2 v2.0.2
-go: downloading golang.org/x/sys v0.42.0
-go:mvdan.cc/sh/v3/cmd/shfmt@3.13.1 install                                                                                                  ✔
-mise ~/.config/mise/config.toml tools: go:mvdan.cc/sh/v3/cmd/shfmt@latest
-```
+   ```sh
+   mise use go:mvdan.cc/sh/v3/cmd/shfmt
+   ```
 
-Test:
+   ```text
+   go:mvdan.cc/sh/v3/cmd/shfmt@3.13.1 install                                                                                                              ✔
+   mise ~/.config/nvim/mise/mise.toml tools: go:mvdan.cc/sh/v3/cmd/shfmt@3.13.1
+   ```
 
-```sh
-mise x shfmt -- shfmt <<'CODE'
-names=('Tammy' 'Timmy' 'Tommy' 'Tony' 'Tron')
+1. Quick Test
 
-for name in "$names[@]}"
-do
-echo "Name: ${name}"
-done
-CODE
-```
+   ```sh
+    mise x shfmt -- shfmt <<-'CODE'
+	names=('Tammy' 'Timmy' 'Tommy' 'Tony' 'Tron')
 
-```text
-names=('Tammy' 'Timmy' 'Tommy' 'Tony' 'Tron')
+	for name in "$names[@]}"; do
+	  echo "Name: ${name}"
+	done
+	CODE
+   ```
 
-for name in "$names[@]}"; do
-        echo "Name: ${name}"
-done
-```
+   ```text
+   names=('Tammy' 'Timmy' 'Tommy' 'Tony' 'Tron')
+
+   for name in "$names[@]}"; do
+           echo "Name: ${name}"
+   done
+   ```
 
 
-#### Install `bash-language-server` with `mise` and Node.js
+#### `bash-language-server`
 
-```sh
-mise x node -- npm i -g bash-language-server
-```
+1. Installation
 
-```text
-added 40 packages in 393ms
-```
+   ```sh
+   mise use npm:bash-language-server
+   ```
 
-__PRO-TIP:__ View the `bash-language-server` launch script with the following:
-
-        ```sh
-        bat $(mise x node -- which bash-language-server)
-        ```
+   ```text
+   added 40 packages in 393ms
+   ```
 
 
-##### Add Neovim configuration for `bash-language-server`.
+1. Add Neovim Configuration Files
 
-1. Grab the [default configuration for `bash-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/bashls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
-1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
-
-
-##### Configure Neovim to use `mise` to run `bash-language-server`
-
-Edit the downloaded config to use `mise` to run `bash-language-server` by changing the command (`cmd`) returned in the table to use:
-
-```lua
-cmd = { 'mise', 'x', 'node', '--', 'bash-language-server', 'start' },
-```
+   1. Grab the [default configuration for `bash-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/bashls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
+   1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-##### Enable `bash-language-server` in Neovim
+1. Configure Neovim to use `mise` to run `bash-language-server`
 
-Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+   Edit the downloaded config to use `mise` to run `bash-language-server` by changing the command (`cmd`) returned in the table to use:
 
-```sh
-nvim ./home/dot_config/nvim/lsp/lsp-config.lua
-```
-
-Add the following to the above file, and save it.
-
-```lua
-vim.lsp.enable({ "bashls" })
-```
-
-__NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$XDG_CONFIG_HOME\nvim\lsp`.
+   ```lua
+   cmd = { 'mise', 'x', 'node', '--', 'bash-language-server', 'start' },
+   ```
 
 
-##### Testing
+1. Enable `bash-language-server` in Neovim
 
-__TODO__
+   Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+
+   ```sh
+   nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+   ```
+
+   Add the following to the above file, and save it.
+
+   ```lua
+   vim.lsp.enable({ "bashls" })
+   ```
+
+   __NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$XDG_CONFIG_HOME\nvim\lsp`.
+
+
+1. Quick Test
+
+   __TODO__
 
 
 ### AWK
