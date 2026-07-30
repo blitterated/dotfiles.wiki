@@ -216,18 +216,22 @@ return {
 Set up the following before installing LSPs with `vim.lsp`.
 
 
-#### Dev Machine Setup
-
-##### Install Tools
+#### Tools
 
 1. Install [`mise`](https://mise.jdx.dev/getting-started.html).
 1. Install [`tree-sitter-cli`](https://github.com/tree-sitter/tree-sitter-cli).
 1. In Neovim, install [`nvim-treesitter`](https://github.com/nvim-treesitter/nvim-treesitter).
 
 
-##### Setup up the Isolated Environment
+#### nvmise()
 
-Add the following to your shell's startup file, e.g. `.bashrc` or `.zshrc`:
+Add the following `nvmise()` function to your shell's startup file, e.g. `.bashrc` or `.zshrc`.
+
+It will export the necessary environment vars for isolating a Neovim mise configuration.
+
+__NOTE:__ The tabs in the code fence below are significant. They allow for indenting the heredoc,
+but will not show up in the output later on. Obviously, this behavior is specified by the `-`
+after the `<<`.
 
 ```sh
 nvmise () {
@@ -280,135 +284,174 @@ nvmise () {
 ```
 
 
-##### Create config and install directories
+#### Environment Setup
 
-```sh
-mkdir -p "$( dirname "${MISE_GLOBAL_CONFIG_FILE}" )"
-mkdir -p "${MISE_INSTALLS_DIR}"
-```
+__WARNING:__ Following sections require this environmental setup.
 
-##### Change directories into the isolated `config_root` for `mise`.
+1. If needed, source your shell's rc file.
 
-```sh
-cd "${MISE_GLOBAL_CONFIG_ROOT}"
-```
+   ```sh
+   . ~/.zshrc
+   ```
 
+1. Setup the mise environment variables to point to the Neovim mise configuration.
 
-##### Create the `lsp` directory for Neovim/LSP configuration
+   ```sh
+   eval "$(nvmise setup)"
+   ```
 
-```sh
-cd "$(chezmoi source-path)/.."
-mkdir -p home/dot_config/nvim/lsp
-```
+1. Quick sanity check.
 
+   ```sh
+   env | grep MISE
+   ```
 
-##### Create `plugin/lsp-config.lua`
-
-The initial config contains:
-
-* A placeholder for enabling LSPs, `vim.lsp.enable({ 'LSPNAMEGOESHERE' })`
-* General autocompletion enablement for LSPs that support it.
-* General enablement of virtual lines for current cursor line to show errors, warnings, etc.
-
-Make sure you're in the root of the chezmoi repository
-
-Create `lsp-config.lua` with a heredoc:
-
-```sh
-cat <<'LSPCONFIG' > ./home/plugin/lsp-config.lua
--- Enable installed LSPs
---   Arguments to `vim.lsp.enable` come from the LSP config filenames
---   found in $XDG_CONFIG_HOME/nivm/lsp/lua_ls.lua.
---vim.lsp.enable({ 'LSPNAMEGOESHERE' })
+   ```text
+   MISE_GLOBAL_CONFIG_ROOT=/Users/blitterated/.config/nvim/mise
+   MISE_GLOBAL_CONFIG_FILE=/Users/blitterated/.config/nvim/mise/config/mise.toml
+   MISE_CEILING_PATHS=/Users/blitterated/.config/nvim/mise
+   MISE_INSTALLS_DIR=/Users/blitterated/.local/share/nvim/mise
+   ```
 
 
--- General LSP Configuration
+#### Neovim Config Folders and Files
 
--- Enable autocompletion if the LSP supports it
--- See: https://github.com/mplusp/minimal-nvim-0.11-lsp-setup/blob/main/lua/config/lsp.lua
-vim.api.nvim_create_autocmd('LspAttach', {
-  callback = function(ev)
-    local client = vim.lsp.get_client_by_id(ev.data.client_id)
-    if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_completion) then
+1. Create config and install directories
 
-      vim.opt.completeopt = { 'menu', 'menuone', 'noinsert', 'fuzzy', 'popup' }
-      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-
-      -- Show autocompletion manually with Ctrl-space
-      vim.keymap.set('i', '<C-Space>',
-        function() vim.lsp.completion.get() end,
-        { desc = 'LSP: show autocompletion (manual)' }
-      )
-
-      -- Format code using LSP
-      vim.keymap.set('n', '<leader>lf', vim.lsp.buf.format, { desc = 'LSP: format code' })
-
-    end
-  end,
-})
-
--- Diagnostics, display virtual lines for Warnings or Errors
--- See: https://github.com/mplusp/minimal-nvim-0.11-lsp-setup/blob/main/lua/config/lsp.lua
-vim.diagnostic.config({
-  --virtual_lines = true -- Show all virtual lines
-  virtual_lines = { current_line = true }, -- Only show virtual line for current cursor line
-})
-LSPCONFIG
-```
+   ```sh
+   mkdir -p "$( dirname "${MISE_GLOBAL_CONFIG_FILE}" )"
+   mkdir -p "${MISE_INSTALLS_DIR}"
+   ```
 
 
-##### Install node and npm with mise
+1. Create the `lsp` directory for Neovim/LSP configuration
 
-```sh
-mise use -g --pin node@lts
-```
-
-```text
-gpg: Signature made Thu May 21 08:19:35 2026 CDT
-gpg:                using EDDSA key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
-gpg: Good signature from "Antoine du Hamel <antoine.duhamel@platformatic.dev>" [unknown]
-gpg:                 aka "Antoine du Hamel <duhamelantoine1995@gmail.com>" [unknown]
-node@24.16.0    11.13.0                                              ✔
-mise ~/.config/nvim/mise/config/mise.toml tools: node@24.16.0
-```
-
-Double Check the install.
-
-```sh
-bat -p config/mise.toml
-```
-
-```text
-[tools]
-node = "24.16.0"
-```
-
-```sh
-ls -l "${MISE_INSTALLS_DIR}"
-```
-
-```text
-drwxr-xr-x@  - blitterated 17 Jun 23:11 node
-.rw-r--r--@ 64 blitterated 17 Jun 23:11 .mise-installs.toml
-```
-
-```sh
-bat -p "${MISE_INSTALLS_DIR}/.mise-installs.toml"
-```
-
-```text
-[node]
-short = "node"
-full = "core:node"
-explicit_backend = true
-```
+   ```sh
+   cd "$(chezmoi source-path)/.."
+   mkdir -p home/dot_config/nvim/lsp
+   ```
 
 
-##### Add Neovim's mise config to chezmoi repo
+1. Create `plugin/lsp-config.lua`
 
-```sh
-chezmoi add config/mise.toml
-```
+   The initial config contains:
+
+   * A placeholder for enabling LSPs, `vim.lsp.enable({ 'LSPNAMEGOESHERE' })`
+   * General autocompletion enablement for LSPs that support it.
+   * General enablement of virtual lines for current cursor line to show errors, warnings, etc.
+
+   Make sure you're in the root of the chezmoi repository
+
+   Create `lsp-config.lua` with a heredoc:
+
+   ```sh
+   cat <<'LSPCONFIG' > ./home/plugin/lsp-config.lua
+   -- Enable installed LSPs
+   --   Arguments to `vim.lsp.enable` come from the LSP config filenames
+   --   found in $XDG_CONFIG_HOME/nivm/lsp/lua_ls.lua.
+   --vim.lsp.enable({ 'LSPNAMEGOESHERE' })
+
+
+   -- General LSP Configuration
+
+   -- Enable autocompletion if the LSP supports it
+   -- See: https://github.com/mplusp/minimal-nvim-0.11-lsp-setup/blob/main/lua/config/lsp.lua
+   vim.api.nvim_create_autocmd('LspAttach', {
+     callback = function(ev)
+       local client = vim.lsp.get_client_by_id(ev.data.client_id)
+       if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_completion) then
+
+         vim.opt.completeopt = { 'menu', 'menuone', 'noinsert', 'fuzzy', 'popup' }
+         vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+
+         -- Show autocompletion manually with Ctrl-space
+         vim.keymap.set('i', '<C-Space>',
+           function() vim.lsp.completion.get() end,
+           { desc = 'LSP: show autocompletion (manual)' }
+         )
+
+         -- Format code using LSP
+         vim.keymap.set('n', '<leader>lf', vim.lsp.buf.format, { desc = 'LSP: format code' })
+
+       end
+     end,
+   })
+
+   -- Diagnostics, display virtual lines for Warnings or Errors
+   -- See: https://github.com/mplusp/minimal-nvim-0.11-lsp-setup/blob/main/lua/config/lsp.lua
+   vim.diagnostic.config({
+     --virtual_lines = true -- Show all virtual lines
+     virtual_lines = { current_line = true }, -- Only show virtual line for current cursor line
+   })
+   LSPCONFIG
+   ```
+
+
+### NodeJS
+
+__WARNING:__ It's a good idea to make sure that NodeJS is the first tool installed with mise when it comes to LSPs.
+
+1. Change directories into the isolated `config_root` for `mise`.
+
+   ```sh
+   cd "${MISE_GLOBAL_CONFIG_ROOT}"
+   ```
+
+1. Install NodeJS.
+
+
+   ```sh
+   mise use --pin node@lts
+   ```
+
+   ```text
+   gpg: Signature made Thu May 21 08:19:35 2026 CDT
+   gpg:                using EDDSA key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+   gpg: Good signature from "Antoine du Hamel <antoine.duhamel@platformatic.dev>" [unknown]
+   gpg:                 aka "Antoine du Hamel <duhamelantoine1995@gmail.com>" [unknown]
+   node@24.16.0    11.13.0                                              ✔
+   mise ~/.config/nvim/mise/config/mise.toml tools: node@24.16.0
+   ```
+
+1. Double Check the install.
+
+   ```sh
+   bat -p config/mise.toml
+   ```
+
+   ```text
+   [tools]
+   node = "24.16.0"
+   ```
+
+   ```sh
+   ls -l "${MISE_INSTALLS_DIR}"
+   ```
+
+   ```text
+   drwxr-xr-x@  - blitterated 17 Jun 23:11 node
+   .rw-r--r--@ 64 blitterated 17 Jun 23:11 .mise-installs.toml
+   ```
+
+   ```sh
+   bat -p "${MISE_INSTALLS_DIR}/.mise-installs.toml"
+   ```
+
+   ```text
+   [node]
+   short = "node"
+   full = "core:node"
+   explicit_backend = true
+   ```
+
+
+1. Add Neovim's mise config to chezmoi repo
+
+   The first install in any directory will create this file.
+
+   ```sh
+   chezmoi add config/mise.toml
+   ```
 
 
 ### Lua
