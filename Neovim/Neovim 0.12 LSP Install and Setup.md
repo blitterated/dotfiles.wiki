@@ -622,7 +622,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    You should see populated sections for "vim.lsp: Active Features" and "vim.lsp: Active Clients".
 
 
-### Bash
+### Bash Language Server
 
 #### Install `bash-language-server` dependencies
 
