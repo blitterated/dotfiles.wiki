@@ -454,172 +454,172 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    ```
 
 
-### Lua
+### Lua Language Server
 
-#### Install `lua-language-server` with `mise`
+1. Install `lua-language-server` with `mise`
 
-```sh
-mise use aqua:LuaLS/lua-language-server
-```
+   ```sh
+   mise use aqua:LuaLS/lua-language-server
+   ```
 
-```text
-aqua:LuaLS/lua-language-server@3.18.2 extract lua-language-server-3.18.2-darwin-arm64.tar.gz                                                                           ✔
-mise ~/.config/nvim/mise/config/mise.toml tools: aqua:LuaLS/lua-language-server@3.18.2
-```
+   ```text
+   aqua:LuaLS/lua-language-server@3.18.2 extract lua-language-server-3.18.2-darwin-arm64.tar.gz                                                                           ✔
+   mise ~/.config/nvim/mise/config/mise.toml tools: aqua:LuaLS/lua-language-server@3.18.2
+   ```
 
-Double Check the install.
+   Double Check the install.
 
-```sh
-bat -p config/mise.toml
-```
+   ```sh
+   bat -p config/mise.toml
+   ```
 
-```text
-[tools]
-"aqua:LuaLS/lua-language-server" = "latest"
-node = "24.16.0"
-```
+   ```text
+   [tools]
+   "aqua:LuaLS/lua-language-server" = "latest"
+   node = "24.16.0"
+   ```
 
-```sh
-ls -l "${MISE_INSTALLS_DIR}"
-```
+   ```sh
+   ls -l "${MISE_INSTALLS_DIR}"
+   ```
 
-```text
-drwxr-xr-x@   - blittterated 20 Jun 23:01 aqua-lua-ls-lua-language-server
-drwxr-xr-x@   - blittterated 17 Jun 23:11 node
-.rw-r--r--@ 204 blittterated 20 Jun 23:01 .mise-installs.toml
-```
+   ```text
+   drwxr-xr-x@   - blittterated 20 Jun 23:01 aqua-lua-ls-lua-language-server
+   drwxr-xr-x@   - blittterated 17 Jun 23:11 node
+   .rw-r--r--@ 204 blittterated 20 Jun 23:01 .mise-installs.toml
+   ```
 
-```sh
-bat -p "${MISE_INSTALLS_DIR}/.mise-installs.toml"
-```
+   ```sh
+   bat -p "${MISE_INSTALLS_DIR}/.mise-installs.toml"
+   ```
 
-```text
-[aqua-lua-ls-lua-language-server]
-short = "aqua:LuaLS/lua-language-server"
-full = "aqua:LuaLS/lua-language-server"
-explicit_backend = true
-...
-```
-
-
-##### Push config changes into chezmoi repo
-
-Update `mise`'s `config.toml` in the chezmoi repository with the one in `$XDG_CONFIG_HOME/mise`.
-
-```sh
-chezmoi re-add config/mise.toml
-```
+   ```text
+   [aqua-lua-ls-lua-language-server]
+   short = "aqua:LuaLS/lua-language-server"
+   full = "aqua:LuaLS/lua-language-server"
+   explicit_backend = true
+   ...
+   ```
 
 
-#### Add Neovim configuration for `lua-language-server`.
+   ##### Push config changes into chezmoi repo
 
-1. Grab the [default configuration for `lua-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/lua_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
-1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
+   Update `mise`'s `config.toml` in the chezmoi repository with the one in `$XDG_CONFIG_HOME/mise`.
 
-
-#### Use `mise` to run `lua-language-server`
-
-Edit the downloaded config to use `mise` to run `lua-language-server`.
-
-Add the following lines above the final table returned by `lua_ls.lua`.
-
-```lua
-local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
-local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
-```
-
-Change the command (`cmd`) returned in the table to the following:
-
-```lua
-cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
-```
-
-Ensure the isolated environment by adding the following below the above command:
-
-```lua
-cmd_env = {
-  MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
-  MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
-  MISE_CEILING_PATHS=neovim_mise_config_root,
-  MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
-},
-```
-
-Apply the changes:
-
-```sh
-chezmoi apply
-```
+   ```sh
+   chezmoi re-add config/mise.toml
+   ```
 
 
-#### Enable `lua-language-server` in Neovim
+   #### Add Neovim configuration for `lua-language-server`.
 
-Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
-
-```sh
-nvim ./home/dot_config/nvim/lsp/lsp-config.lua
-```
-
-Add the following to the above file, and save it.
-
-```lua
-vim.lsp.enable({ "lua_ls" })
-```
+   1. Grab the [default configuration for `lua-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/lua_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
+   1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-#### Apply config changes with chezmoi
+   #### Use `mise` to run `lua-language-server`
 
-```sh
-chezmoi apply
-```
+   Edit the downloaded config to use `mise` to run `lua-language-server`.
 
-```text
-diff --git a/.config/nvim/lsp/lua_ls.lua b/.config/nvim/lsp/lua_ls.lua
-index d062c5216a1beffea58942b5b4c6b5faa3d08405..bc780a5a47f5e82844a1fb2f9c54714e7b9e151c 100644
---- a/.config/nvim/lsp/lua_ls.lua
-+++ b/.config/nvim/lsp/lua_ls.lua
-@@ -79,6 +79,9 @@   'selene.toml',
-   'selene.yml',
- }
+   Add the following lines above the final table returned by `lua_ls.lua`.
 
-+local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
-+local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
-+
- ---@type vim.lsp.Config
- return {
-   -- lua_ls is installed and managed by mise.
-@@ -93,6 +96,13 @@   --     lua_ls               - lua-language-server tool_alias as specified in mise's global config.toml
-   --     --                   - Expects command string to follow. a.k.a. --command [-c].
-   --     lua-language-server  - The command string to be run
+   ```lua
+   local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
+   local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
+   ```
+
+   Change the command (`cmd`) returned in the table to the following:
+
+   ```lua
    cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
-+  cmd_env = {
-+    --MISE_VERBOSE = "1",
-+    MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
-+    MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
-+    MISE_CEILING_PATHS=neovim_mise_config_root,
-+    MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
-+  },
+   ```
 
-   filetypes = { 'lua' },
-   root_markers = vim.fn.has('nvim-0.11.3') == 1 and { root_markers1, root_markers2, { '.git' } }
-```
+   Ensure the isolated environment by adding the following below the above command:
+
+   ```lua
+   cmd_env = {
+     MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
+     MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
+     MISE_CEILING_PATHS=neovim_mise_config_root,
+     MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
+   },
+   ```
+
+   Apply the changes:
+
+   ```sh
+   chezmoi apply
+   ```
 
 
-#### Quick Testing
+   #### Enable `lua-language-server` in Neovim
 
-Open a Lua file in Neovim.
+   Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
 
-```sh
-nvim ~/.config/nvim/lsp/lua_ls.lua
-```
+   ```sh
+   nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+   ```
 
-Run the following in Neovim's Command Mode.
+   Add the following to the above file, and save it.
 
-```text
-checkhealth vim.lsp
-```
+   ```lua
+   vim.lsp.enable({ "lua_ls" })
+   ```
 
-You should see populated sections for "vim.lsp: Active Features" and "vim.lsp: Active Clients".
+
+   #### Apply config changes with chezmoi
+
+   ```sh
+   chezmoi apply
+   ```
+
+   ```text
+   diff --git a/.config/nvim/lsp/lua_ls.lua b/.config/nvim/lsp/lua_ls.lua
+   index d062c5216a1beffea58942b5b4c6b5faa3d08405..bc780a5a47f5e82844a1fb2f9c54714e7b9e151c 100644
+   --- a/.config/nvim/lsp/lua_ls.lua
+   +++ b/.config/nvim/lsp/lua_ls.lua
+   @@ -79,6 +79,9 @@   'selene.toml',
+      'selene.yml',
+    }
+
+   +local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
+   +local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
+   +
+    ---@type vim.lsp.Config
+    return {
+      -- lua_ls is installed and managed by mise.
+   @@ -93,6 +96,13 @@   --     lua_ls               - lua-language-server tool_alias as specified in mise's global config.toml
+      --     --                   - Expects command string to follow. a.k.a. --command [-c].
+      --     lua-language-server  - The command string to be run
+      cmd = { 'mise', 'x', 'lua_ls', '--', 'lua-language-server' },
+   +  cmd_env = {
+   +    --MISE_VERBOSE = "1",
+   +    MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
+   +    MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
+   +    MISE_CEILING_PATHS=neovim_mise_config_root,
+   +    MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
+   +  },
+
+      filetypes = { 'lua' },
+      root_markers = vim.fn.has('nvim-0.11.3') == 1 and { root_markers1, root_markers2, { '.git' } }
+   ```
+
+
+   #### Quick Testing
+
+   Open a Lua file in Neovim.
+
+   ```sh
+   nvim ~/.config/nvim/lsp/lua_ls.lua
+   ```
+
+   Run the following in Neovim's Command Mode.
+
+   ```text
+   checkhealth vim.lsp
+   ```
+
+   You should see populated sections for "vim.lsp: Active Features" and "vim.lsp: Active Clients".
 
 
 ### Bash
