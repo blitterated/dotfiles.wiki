@@ -965,9 +965,10 @@ to
 mise use npm:bash-language-server
 ```
 
+Note the injudicious of global installation with `-g`.
 
 * NodeJS
-  * `mise use node@lts`
+  * `mise use -g node@lts`
 * Lua
   * `mise use -g aqua:LuaLS/lua-language-server`
 * Bash
