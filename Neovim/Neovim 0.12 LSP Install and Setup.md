@@ -300,6 +300,7 @@ __WARNING:__ Following sections require this environmental setup.
    eval "$(nvmise setup)"
    ```
 
+
 1. Quick sanity check.
 
    ```sh
@@ -397,6 +398,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    cd "${MISE_GLOBAL_CONFIG_ROOT}"
    ```
 
+
 1. Install NodeJS.
 
 
@@ -412,6 +414,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    node@24.16.0    11.13.0                                              ✔
    mise ~/.config/nvim/mise/config/mise.toml tools: node@24.16.0
    ```
+
 
 1. Double Check the install.
 
@@ -639,6 +642,7 @@ bash-language-server uses `shellcheck` for linting.
    mise ~/.config/nvim/mise/mise.toml tools: aqua:koalaman/shellcheck@0.11.0
    ```
 
+
 1. Quick Test
 
    ```sh
@@ -673,6 +677,7 @@ bash-language-server uses `shellcheck` for linting.
    go:mvdan.cc/sh/v3/cmd/shfmt@3.13.1 install                                                                                                              ✔
    mise ~/.config/nvim/mise/mise.toml tools: go:mvdan.cc/sh/v3/cmd/shfmt@3.13.1
    ```
+
 
 1. Quick Test
 
@@ -1000,6 +1005,7 @@ mise use npm:bash-language-server
 ```
 
 Note the injudicious of global installation with `-g`.
+
 
 * NodeJS
   * `mise use -g node@lts`
