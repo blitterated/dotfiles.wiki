@@ -505,22 +505,43 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    ```
 
 
-   ##### Push config changes into chezmoi repo
+1. Add `lua_ls` tool alias in Neovim `mise.toml`
+
+   Open the Neovim `mise.toml` in an editor.
+
+   ```sh
+   nvim "${MISE_GLOBAL_CONFIG_FILE}"
+   ```
+
+   Add a `[tool_alias]` section under the `[tools]` section if it doesn't exist, and add an alias 
+   called `lua_ls`. It should look something like this when done:
+
+   ```toml
+   [tools]
+   node = "24.16.0"
+   "aqua:LuaLS/lua-language-server" = "latest"
+
+   [tool_alias]
+   lua_ls = "aqua:LuaLS/lua-language-server"
+   ```
+
+
+1. Push config changes into chezmoi repo
 
    Update `mise`'s `config.toml` in the chezmoi repository with the one in `$XDG_CONFIG_HOME/mise`.
 
    ```sh
-   chezmoi re-add config/mise.toml
+   chezmoi re-add "${MISE_GLOBAL_CONFIG_FILE}"
    ```
 
 
-   #### Add Neovim configuration for `lua-language-server`.
+1. Add Neovim configuration for `lua-language-server`.
 
    1. Grab the [default configuration for `lua-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/lua_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
    1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-   #### Use `mise` to run `lua-language-server`
+1. Use `mise` to run `lua-language-server`
 
    Edit the downloaded config to use `mise` to run `lua-language-server`.
 
@@ -555,7 +576,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    ```
 
 
-   #### Enable `lua-language-server` in Neovim
+1. Enable `lua-language-server` in Neovim
 
    Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
 
@@ -568,9 +589,10 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    ```lua
    vim.lsp.enable({ "lua_ls" })
    ```
+   __NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$(chezmoi source-path)/dot_config/nvim/lsp`.
 
 
-   #### Apply config changes with chezmoi
+1. Apply config changes with chezmoi
 
    ```sh
    chezmoi apply
@@ -608,7 +630,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    ```
 
 
-   #### Quick Testing
+1. Quick Testing
 
    Open a Lua file in Neovim.
 
