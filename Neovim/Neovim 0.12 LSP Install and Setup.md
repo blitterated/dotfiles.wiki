@@ -453,7 +453,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    The first install in any directory will create this file.
 
    ```sh
-   chezmoi add config/mise.toml
+   chezmoi add "${MISE_GLOBAL_CONFIG_FILE}"
    ```
 
 
