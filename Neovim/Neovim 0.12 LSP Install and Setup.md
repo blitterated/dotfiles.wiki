@@ -724,14 +724,42 @@ bash-language-server uses `shellcheck` for linting.
 
 #### `bash-language-server`
 
-1. Installation
+1. Install `bash-language-server` with `mise`
 
    ```sh
    mise use npm:bash-language-server
    ```
 
    ```text
-   added 40 packages in 393ms
+   Reshimming mise 24.16.0...
+   npm:bash-language-server@5.6.0   run `npm fund` for details                                                                                             ✔
+   mise ~/.config/nvim/mise/mise.toml tools: npm:bash-language-server@5.6.0
+   ```
+
+
+1. Add `bashls` tool alias in Neovim `mise.toml`
+
+   Open the Neovim `mise.toml` in an editor.
+
+   ```sh
+   nvim "${MISE_GLOBAL_CONFIG_FILE}"
+   ```
+
+   Add a `bashls` alias in the `[tool_alias]` section.
+   It should look something like this when done:
+
+   ```toml
+   ...
+   [tool_alias]
+   lua_ls = "aqua:LuaLS/lua-language-server"
+   bashls = "npm:bash-language-server"
+   ```
+
+
+1. Push config changes into chezmoi repo
+
+   ```sh
+   chezmoi re-add "${MISE_GLOBAL_CONFIG_FILE}"
    ```
 
 
@@ -741,21 +769,47 @@ bash-language-server uses `shellcheck` for linting.
    1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
 
 
-1. Configure Neovim to use `mise` to run `bash-language-server`
+1. Use `mise` to run `bash-language-server`
 
-   Edit the downloaded config to use `mise` to run `bash-language-server` by changing the command (`cmd`) returned in the table to use:
+   Edit the downloaded config to use `mise` to run `bash-language-server`.
+
+   Add the following lines above the final table returned by `bashls.lua`.
 
    ```lua
-   cmd = { 'mise', 'x', 'node', '--', 'bash-language-server', 'start' },
+   local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
+   local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
+   ```
+
+   Change the command (`cmd`) returned in the table to the following:
+
+   ```lua
+   cmd = { 'mise', 'x', 'bashls', '--', 'bash-language-server', 'start' },
+   ```
+
+   Ensure the isolated environment by adding the following below the above command:
+
+   ```lua
+   cmd_env = {
+     MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
+     MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
+     MISE_CEILING_PATHS=neovim_mise_config_root,
+     MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
+   },
+   ```
+
+   Apply the changes:
+
+   ```sh
+   chezmoi apply
    ```
 
 
 1. Enable `bash-language-server` in Neovim
 
-   Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+   Open `lsp-config.lua` in an editor.
 
    ```sh
-   nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+   nvim "$(chezmoi source-path)/dot_config/nvim/plugin/lsp-config.lua"
    ```
 
    Add the following to the above file, and save it.
@@ -764,13 +818,26 @@ bash-language-server uses `shellcheck` for linting.
    vim.lsp.enable({ "bashls" })
    ```
 
-   __NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$XDG_CONFIG_HOME\nvim\lsp`.
+   __NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$(chezmoi source-path)/dot_config/nvim/lsp`.
 
 
 1. Quick Test
 
-   __TODO__
+   Put the following in a file called `bashls_test.bash` and open it in Neovim.
 
+   ```sh
+   # These lines should be fine.
+   if [[ 1 ]]
+   then
+     echo "foo"
+   fi
+
+   # The "while" line should generate warnings and errors.
+   while true do
+     echo "uh oh"
+     sleep 10
+   done
+   ```
 
 ### AWK
 
