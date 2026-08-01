@@ -993,6 +993,9 @@ __TODO__
 
 ## Automating Setup with Lua
 
+Also see the separate markdown doc: "Run Lua code in the shell using Neovim's runtime.md"
+
+
 ### Fetch Neovim configuration and data paths
 
 There's `stdpath()`, in Neovim's Lua API for fetching these paths.
