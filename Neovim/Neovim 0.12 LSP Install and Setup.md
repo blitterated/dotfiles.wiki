@@ -1151,6 +1151,8 @@ node = "lts"
 
 ## bashls Error Triage
 
+__OBSOLETE:__ This section used NodeJS directly to install bash-language-server instead of using mise's `npm:` backend.
+
 While mucking about with config files, I ran into an error that prevented the bash-language-server from starting.
 
 This is the startup command specified in `~/.config/nvim/lsp/bashls.lua`:
