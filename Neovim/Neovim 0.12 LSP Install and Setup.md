@@ -863,7 +863,9 @@ bash-language-server uses `shellcheck` for linting.
    ```
 
    ```text
-   TODO
+   Reshimming mise 24.16.0...
+   npm:prettier@3.9.6               run `npm fund` for details                                                                                             ✔
+   mise ~/.config/nvim/mise/config/mise.toml tools: npm:prettier@3.9.6
    ```
 
 
@@ -883,7 +885,9 @@ bash-language-server uses `shellcheck` for linting.
    ```
 
    ```text
-   TODO
+   Reshimming mise 24.16.0...
+   npm:prettier-plugin-awk@0.4.0    run `npm fund` for details                                                                                             ✔
+   mise ~/.config/nvim/mise/config/mise.toml tools: npm:prettier-plugin-awk@0.4.0
    ```
 
 
@@ -903,7 +907,9 @@ bash-language-server uses `shellcheck` for linting.
    ```
 
    ```text
-   TODO
+   Reshimming mise 24.16.0...
+   npm:awk-language-server@0.10.6 added 13 packages in 307ms                                                                                               ✔
+   mise ~/.config/nvim/mise/config/mise.toml tools: npm:awk-language-server@0.10.6
    ```
 
 1. Add Neovim configuration for `awk-language-server`.
@@ -914,19 +920,44 @@ bash-language-server uses `shellcheck` for linting.
 
 1. Use `mise` to run `awk-language-server`
 
-   Edit the downloaded config to use `mise` to run `awk-language-server` by changing the command (`cmd`) returned in the table to use:
+   Edit the downloaded config to use `mise` to run `awk-language-server`.
+
+   Add the following lines above the final table returned by `awk_ls.lua`.
+
+   ```lua
+   local neovim_mise_config_root = vim.fn.stdpath('config') .. '/mise'
+   local neovim_mise_tool_install_dir = vim.fn.stdpath('data') .. '/mise'
+   ```
+
+   Change the command (`cmd`) returned in the table to the following:
 
    ```lua
    cmd = { 'mise', 'x', 'awk_ls', '--', 'awk-language-server' },
    ```
 
+   Ensure the isolated environment by adding the following below the above command:
+
+   ```lua
+   cmd_env = {
+     MISE_GLOBAL_CONFIG_ROOT=neovim_mise_config_root,
+     MISE_GLOBAL_CONFIG_FILE=neovim_mise_config_root .. "/config/mise.toml",
+     MISE_CEILING_PATHS=neovim_mise_config_root,
+     MISE_INSTALLS_DIR=neovim_mise_tool_install_dir
+   },
+   ```
+
+   Apply the changes:
+
+   ```sh
+   chezmoi apply
+   ```
 
 1. Enable `awk-language-server` in Neovim
 
-   Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+   Open `lsp-config.lua` in an editor.
 
    ```sh
-   nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+   nvim "$(chezmoi source-path)/dot_config/nvim/plugin/lsp-config.lua"
    ```
 
    Add the following to the above file, and save it.
