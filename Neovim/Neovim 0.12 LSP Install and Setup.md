@@ -839,74 +839,96 @@ bash-language-server uses `shellcheck` for linting.
    done
    ```
 
-### AWK
-
-#### Install `awk-language-server` deps for code formatting
-
-[Prettier](https://github.com/prettier/prettier):
-
-```sh
-mise x node -- npm i -g prettier
-```
-
-```text
-added 1 package in 371ms
-```
-
-[Prettier AWK Plugin](https://github.com/Beaglefoot/prettier-plugin-awk):
-
-```sh
-mise x node -- npm i -g prettier-plugin-awk
-```
-
-```text
-added 8 packages in 3s
-```
+   You should see warnings and errors related to a missing semicolon for line 8, `while true do`.
 
 
-#### Install `awk-language-server` with `mise`
+### AWK Language Server
 
-```sh
-mise x node -- npm i -g awk-language-server
-```
+#### `prettier`
 
-```text
-added 13 packages in 5s
-```
+1. Installation
 
+   [Prettier](https://github.com/prettier/prettier):
 
-#### Add Neovim configuration for `awk-language-server`.
+   ```sh
+   mise use npm:prettier
+   ```
 
-1. Grab the [default configuration for `awk-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/awk_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
-1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
-
-
-##### Use `mise` to run `awk-language-server`
-
-Edit the downloaded config to use `mise` to run `awk-language-server` by changing the command (`cmd`) returned in the table to use:
-
-```lua
-cmd = { 'mise', 'x', 'node', '--', 'awk-language-server' },
-```
+   ```text
+   TODO
+   ```
 
 
-#### Enable `awk-language-server` in Neovim
+1. Quick Test
 
-Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+   __TODO__
 
-```sh
-nvim ./home/dot_config/nvim/lsp/lsp-config.lua
-```
 
-Add the following to the above file, and save it.
+#### `prettier-plugin-awk`
 
-```lua
-vim.lsp.enable({ "awk_ls" })
-```
+1. Installation
 
-#### Testing
+   [Prettier AWK Plugin](https://github.com/Beaglefoot/prettier-plugin-awk):
 
-__TODO__
+   ```sh
+   mise use npm:prettier-plugin-awk
+   ```
+
+   ```text
+   TODO
+   ```
+
+
+1. Quick Test
+
+   __TODO__
+
+
+#### `awk-language-server`
+
+1. Installation
+
+   ```sh
+   mise use npm:awk-language-server
+   ```
+
+   ```text
+   TODO
+   ```
+
+1. Add Neovim configuration for `awk-language-server`.
+
+   1. Grab the [default configuration for `awk-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/awk_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
+   1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
+
+
+1. Use `mise` to run `awk-language-server`
+
+   Edit the downloaded config to use `mise` to run `awk-language-server` by changing the command (`cmd`) returned in the table to use:
+
+   ```lua
+   cmd = { 'mise', 'x', 'awk_ls', '--', 'awk-language-server' },
+   ```
+
+
+1. Enable `awk-language-server` in Neovim
+
+   Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+
+   ```sh
+   nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+   ```
+
+   Add the following to the above file, and save it.
+
+   ```lua
+   vim.lsp.enable({ "awk_ls" })
+   ```
+
+
+1. Quick Test
+
+   __TODO__
 
 
 ### Python
