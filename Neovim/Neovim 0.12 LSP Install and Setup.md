@@ -974,50 +974,53 @@ bash-language-server uses `shellcheck` for linting.
 
 ### Python
 
-[zuban](https://github.com/zubanls/zuban)
+[zuban repo](https://github.com/zubanls/zuban)
 
 
-#### Install `zuban`
+1. Installation
 
-```sh
-TODO
-```
+   ```sh
+   TODO
+   ```
 
-```text
-TODO
-```
-
-Update `mise`'s `config.toml` in the chezmoi repository with the one in `$XDG_CONFIG_HOME/mise`.
-
-```sh
-chezmoi re-add ~/.config/mise/config.toml
-```
+   ```text
+   TODO
+   ```
 
 
-#### Add Neovim configuration for `zuban`.
+1. Push config changes into chezmoi repo
 
-1. Grab the [default configuration for `zuban`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/zuban.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
-1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
+   Update `mise`'s `config.toml` in the chezmoi repository with the one in `$XDG_CONFIG_HOME/mise`.
 
-
-#### Enable `zuban` in Neovim
-
-Open `lsp-config.lua` in an editor.
-
-```sh
-nvim "$(chezmoi source-path)/dot_config/nvim/plugin/lsp-config.lua"
-```
-
-Add the following to the above file, and save it.
-
-```lua
-vim.lsp.enable({ "zuban" })
-```
+   ```sh
+   chezmoi re-add "${MISE_GLOBAL_CONFIG_FILE}"
+   ```
 
 
-#### Testing
+1. Add Neovim configuration for `zuban`.
 
-__TODO__
+   1. Grab the [default configuration for `zuban`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/zuban.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
+   1. Drop it in the chezmoi repo under `./home/dot_config/nvim/lsp`.
+
+
+1. Enable `zuban` in Neovim
+
+   Open `lsp-config.lua` in an editor.
+
+   ```sh
+   nvim "$(chezmoi source-path)/dot_config/nvim/plugin/lsp-config.lua"
+   ```
+
+   Add the following to the above file, and save it.
+
+   ```lua
+   vim.lsp.enable({ "zuban" })
+   ```
+
+
+1. Quick Test
+
+   __TODO__
 
 
 
