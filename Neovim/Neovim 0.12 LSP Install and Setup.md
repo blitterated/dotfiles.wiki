@@ -1224,3 +1224,26 @@ It's basically just `~/.local/share/mise/downloads`.
 
 I thought I may need to create that folder structure, but it looks like mise still uses the global `downloads`,
 `migrations`, and `shims` directories. I didn't see any config file settings or env vars to do otherwise.
+
+
+## Consolidated Language Server Install Script
+
+```sh
+# Setup the Neovim mise env vars.
+eval "$(nvmise setup)"
+
+# Jump into the Neovim mise global config dir.
+cd "${MISE_GLOBAL_CONFIG_ROOT}"
+
+# Install NodeJS before anything else.
+mise use --pin node@lts
+
+# Install the Lua Language Server
+mise use aqua:LuaLS/lua-language-server
+
+mise use aqua:koalaman/shellcheck
+mise use go:mvdan.cc/sh/v3/cmd/shfmt
+mise use npm:bash-language-server
+
+
+```
