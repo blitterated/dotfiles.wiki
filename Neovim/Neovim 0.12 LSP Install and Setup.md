@@ -912,6 +912,33 @@ bash-language-server uses `shellcheck` for linting.
    mise ~/.config/nvim/mise/config/mise.toml tools: npm:awk-language-server@0.10.6
    ```
 
+
+1. Add `awk_ls` tool alias in Neovim `mise.toml`
+
+   Open the Neovim `mise.toml` in an editor.
+
+   ```sh
+   nvim "${MISE_GLOBAL_CONFIG_FILE}"
+   ```
+
+   Add a `awk_ls` alias in the `[tool_alias]` section.
+   It should look something like this when done:
+
+   ```toml
+   ...
+   [tool_alias]
+   lua_ls = "aqua:LuaLS/lua-language-server"
+   bashls = "npm:bash-language-server"
+   awk_ls = "npm:awk-language-server"
+   ```
+
+
+1. Push config changes into chezmoi repo
+
+   ```sh
+   chezmoi re-add "${MISE_GLOBAL_CONFIG_FILE}"
+   ```
+
 1. Add Neovim configuration for `awk-language-server`.
 
    1. Grab the [default configuration for `awk-language-server`](https://raw.githubusercontent.com/neovim/nvim-lspconfig/refs/heads/master/lsp/awk_ls.lua) from [`neovim/nvim-lspconfig`](https://github.com/neovim/nvim-lspconfig).
@@ -946,11 +973,6 @@ bash-language-server uses `shellcheck` for linting.
    },
    ```
 
-   Apply the changes:
-
-   ```sh
-   chezmoi apply
-   ```
 
 1. Enable `awk-language-server` in Neovim
 
@@ -965,6 +987,18 @@ bash-language-server uses `shellcheck` for linting.
    ```lua
    vim.lsp.enable({ "awk_ls" })
    ```
+
+
+1. Apply the changes with chezmoi
+
+   ```sh
+   chezmoi apply
+   ```
+
+
+1. Enable `prettier-awk-plugin` for `awk-language-server`
+
+   __TODO__
 
 
 1. Quick Test
