@@ -1238,9 +1238,10 @@ cd "${MISE_GLOBAL_CONFIG_ROOT}"
 # Install NodeJS before anything else.
 mise use --pin node@lts
 
-# Install the Lua Language Server
+# Install Lua Language Server.
 mise use aqua:LuaLS/lua-language-server
 
+# Install Bash Language Server and dependencies.
 mise use aqua:koalaman/shellcheck
 mise use go:mvdan.cc/sh/v3/cmd/shfmt
 mise use npm:bash-language-server
