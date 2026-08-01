@@ -459,6 +459,8 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
 
 ### Lua Language Server
 
+[LuaLS repo](https://github.com/LuaLS)
+
 1. Install `lua-language-server` with `mise`
 
    ```sh
@@ -651,6 +653,8 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
 
 #### `shellcheck`
 
+[shellcheck repo](https://github.com/koalaman/shellcheck)
+
 bash-language-server uses `shellcheck` for linting.
 
 1. Installation
@@ -682,6 +686,8 @@ bash-language-server uses `shellcheck` for linting.
 
 
 #### `shfmt`
+
+[shfmt repo](https://github.com/mvdan/sh/tree/master/cmd/shfmt)
 
 1. Installation
 
@@ -723,6 +729,8 @@ bash-language-server uses `shellcheck` for linting.
 
 
 #### `bash-language-server`
+
+[bash-language-server repo](https://github.com/bash-lsp/bash-language-server)
 
 1. Install `bash-language-server` with `mise`
 
@@ -846,9 +854,9 @@ bash-language-server uses `shellcheck` for linting.
 
 #### `prettier`
 
-1. Installation
+[Prettier repo](https://github.com/prettier/prettier)
 
-   [Prettier](https://github.com/prettier/prettier):
+1. Installation
 
    ```sh
    mise use npm:prettier
@@ -866,9 +874,9 @@ bash-language-server uses `shellcheck` for linting.
 
 #### `prettier-plugin-awk`
 
-1. Installation
+[Prettier AWK Plugin repo](https://github.com/Beaglefoot/prettier-plugin-awk)
 
-   [Prettier AWK Plugin](https://github.com/Beaglefoot/prettier-plugin-awk):
+1. Installation
 
    ```sh
    mise use npm:prettier-plugin-awk
@@ -885,6 +893,8 @@ bash-language-server uses `shellcheck` for linting.
 
 
 #### `awk-language-server`
+
+[awk-language-server repo](https://github.com/Beaglefoot/awk-language-server)
 
 1. Installation
 
@@ -932,6 +942,9 @@ bash-language-server uses `shellcheck` for linting.
 
 
 ### Python
+
+[zuban](https://github.com/zubanls/zuban)
+
 
 #### Install `zuban`
 
