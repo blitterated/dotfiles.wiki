@@ -1246,5 +1246,8 @@ mise use aqua:koalaman/shellcheck
 mise use go:mvdan.cc/sh/v3/cmd/shfmt
 mise use npm:bash-language-server
 
-
+# Install AWK Language Server and dependencies.
+mise use npm:prettier
+mise use npm:prettier-plugin-awk
+mise use npm:awk-language-server
 ```
