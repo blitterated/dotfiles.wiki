@@ -580,10 +580,10 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
 
 1. Enable `lua-language-server` in Neovim
 
-   Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+   Open `lsp-config.lua` in an editor.
 
    ```sh
-   nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+   nvim "$(chezmoi source-path)/dot_config/nvim/plugin/lsp-config.lua"
    ```
 
    Add the following to the above file, and save it.
@@ -1002,10 +1002,10 @@ chezmoi re-add ~/.config/mise/config.toml
 
 #### Enable `zuban` in Neovim
 
-Make sure you're in the root of the chezmoi repository, and open `lsp-config.lua`.
+Open `lsp-config.lua` in an editor.
 
 ```sh
-nvim ./home/dot_config/nvim/lsp/lsp-config.lua
+nvim "$(chezmoi source-path)/dot_config/nvim/plugin/lsp-config.lua"
 ```
 
 Add the following to the above file, and save it.
