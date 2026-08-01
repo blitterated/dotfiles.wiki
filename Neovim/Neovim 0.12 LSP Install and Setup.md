@@ -1145,7 +1145,7 @@ node = "lts"
 "npm:bash-language-server"       = { version = "latest", depends = ["aqua:koalaman/shellcheck", "go:mvdan.cc/sh/v3/cmd/shfmt"] }
 "npm:prettier"                   = "latest"
 "npm:prettier-plugin-awk"        = { version = "latest", depends = ["npm:prettier"] }
-"npm:npm:prettier-plugin-awk"    = { version = "latest", depends = ["npm:prettier", "npm:prettier-plugin-awk"] }
+"npm:awk-language-server"        = { version = "latest", depends = ["npm:prettier", "npm:prettier-plugin-awk"] }
 ```
 
 
