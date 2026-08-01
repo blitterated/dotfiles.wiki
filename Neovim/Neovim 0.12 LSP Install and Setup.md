@@ -1242,6 +1242,26 @@ I thought I may need to create that folder structure, but it looks like mise sti
 `migrations`, and `shims` directories. I didn't see any config file settings or env vars to do otherwise.
 
 
+## mise Configuration Trust Issues
+
+You're installing a tool with mise, and you see a warning like the following:
+
+```text
+mise config files in ~/.config/nvim/mise/config are not trusted. Trust them?
+```
+
+That means that `MISE_GLOBAL_CONFIG_ROOT` and the rest of the Neovim mise environment has not been configured.
+
+Enable the Neovim mise environment with:
+
+
+```sh
+eval "$(nvmise setup)"
+```
+
+See the "nvmise()" sub-section under "Prerequisites" for more info.
+
+
 ## Consolidated Language Server Install Script
 
 ```sh
