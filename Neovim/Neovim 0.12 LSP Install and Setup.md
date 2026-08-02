@@ -1272,6 +1272,13 @@ eval "$(nvmise setup)"
 See the "nvmise()" sub-section under "Prerequisites" for more info.
 
 
+## View the Neovim LSP log
+
+```sh
+bat ~/.local/state/nvim/lsp.log
+```
+
+
 ## Consolidated Language Server Install Script
 
 ```sh
