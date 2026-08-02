@@ -632,13 +632,7 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    ```
 
 
-1. Quick Testing
-
-   Open a Lua file in Neovim.
-
-   ```sh
-   nvim ~/.config/nvim/lsp/lua_ls.lua
-   ```
+1. Neovim LSP `:checkhealth`
 
    Run the following in Neovim's Command Mode.
 
@@ -646,7 +640,28 @@ __WARNING:__ It's a good idea to make sure that NodeJS is the first tool install
    checkhealth vim.lsp
    ```
 
-   You should see populated sections for "vim.lsp: Active Features" and "vim.lsp: Active Clients".
+   You should see a `lua_ls` sub-section under the `vim.lsp: Enabled Configurations` section.
+
+   ```text
+   vim.lsp: Enabled Configurations ~
+   - lua_ls:
+     - cmd: { "mise", "x", "lua_ls", "--", "lua-language-server" }
+     - cmd_env: {
+         MISE_CEILING_PATHS = "/Users/pete/.config/nvim/mise",
+         MISE_GLOBAL_CONFIG_FILE = "/Users/pete/.config/nvim/mise/config/mise.toml",
+         MISE_GLOBAL_CONFIG_ROOT = "/Users/pete/.config/nvim/mise",
+         MISE_INSTALLS_DIR = "/Users/pete/.local/share/nvim/mise"
+       }
+   ```
+
+
+1. Quick Testing
+
+   Open a Lua file in Neovim.
+
+   ```sh
+   nvim ~/.config/nvim/lsp/lua_ls.lua
+   ```
 
 
 ### Bash Language Server
@@ -829,6 +844,31 @@ bash-language-server uses `shellcheck` for linting.
    __NOTE:__ The argument to `vim.lsp.enable({})` must match the LSP's config file name in `$(chezmoi source-path)/dot_config/nvim/lsp`.
 
 
+1. Neovim LSP :checkhealth
+
+   Run the following in Neovim's Command Mode.
+
+   ```text
+   checkhealth vim.lsp
+   ```
+
+   You should see a `bashls` sub-section under the `vim.lsp: Enabled Configurations` section.
+
+   ```text
+   vim.lsp: Enabled Configurations ~
+   - bashls:
+     - cmd: { "mise", "x", "bashls", "--", "bash-language-server", "start" }
+     - cmd_env: {
+         MISE_CEILING_PATHS = "/Users/pete/.config/nvim/mise",
+         MISE_GLOBAL_CONFIG_FILE = "/Users/pete/.config/nvim/mise/config/mise.toml",
+         MISE_GLOBAL_CONFIG_ROOT = "/Users/pete/.config/nvim/mise",
+         MISE_INSTALLS_DIR = "/Users/pete/.local/share/nvim/mise"
+       }
+     - filetypes: bash, sh
+   ...
+   ```
+
+
 1. Quick Test
 
    Put the following in a file called `bashls_test.bash` and open it in Neovim.
@@ -999,6 +1039,30 @@ bash-language-server uses `shellcheck` for linting.
 1. Enable `prettier-awk-plugin` for `awk-language-server`
 
    __TODO__
+
+
+1. Neovim LSP :checkhealth
+
+   Run the following in Neovim's Command Mode.
+
+   ```text
+   checkhealth vim.lsp
+   ```
+
+   You should see an `awk_ls` sub-section under the `vim.lsp: Enabled Configurations` section.
+
+   ```text
+   vim.lsp: Enabled Configurations ~
+   - awk_ls:
+     - cmd: { "mise", "x", "awk_ls", "--", "awk-language-server" }
+     - cmd_env: {
+         MISE_CEILING_PATHS = "/Users/pete/.config/nvim/mise",
+         MISE_GLOBAL_CONFIG_FILE = "/Users/pete/.config/nvim/mise/config/mise.toml",
+         MISE_GLOBAL_CONFIG_ROOT = "/Users/pete/.config/nvim/mise",
+         MISE_INSTALLS_DIR = "/Users/pete/.local/share/nvim/mise"
+       }
+     - filetypes: awk
+   ```
 
 
 1. Quick Test
