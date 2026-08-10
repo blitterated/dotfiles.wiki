@@ -372,6 +372,7 @@ gopass insert apis/HOMEBREW_GITHUB_API_TOKEN
 ```text
 Enter password for apis/HOMEBREW_GITHUB_API_TOKEN: ghp_tHeaCtuALpa55w0rdIMl00kiNgFoR
 Retype password for apis/HOMEBREW_GITHUB_API_TOKEN: ghp_tHeaCtuALpa55w0rdIMl00kiNgFoR
+```
 
 ```sh
 gopass ls
