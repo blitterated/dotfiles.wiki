@@ -442,15 +442,32 @@ gopass sync
 
 ### On machine #2
 
-Always good to see what's in (the) store.
+As above, it's always good to see what's in (the) store.
+
+It turns out that doing so also triggers a pull!
+
 
 ```sh
 gopass ls
 ```
 
-
-
-
+```text
+🚥 Syncing with all remotes ...
+[<root>]
+   gitfs pull and push ... OK (Added 1 entries)
+   done
+✅ All done
+gopass
+├── API/
+│   ├── GEMINI_API_KEY
+│   ├── HOMEBREW_GITHUB_API_TOKEN
+│   └── SIFI_OPEN_AI
+├── S3/
+│   ├── S3KEY
+│   └── S3SECRET
+└── apps/
+    └── Parallels
+```
 
 
 ## References
