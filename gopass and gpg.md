@@ -402,9 +402,55 @@ Honestly, there's probably a way to move the key around in gopass. It might even
 __UPDATE:__ Turns out it is doable by editing the store's filesystem directly.
 
 
-## TODO
+## Synch gopass store between machines
 
-* [`gopass mounts`](https://www.youtube.com/watch?v=EB9cW9RjiSs&t=601s)
+### On machine #1
+
+Always good to see what's in (the) store.
+
+```sh
+gopass ls
+```
+
+```text
+gopass
+├── API/
+│   ├── GEMINI_API_KEY
+│   ├── HOMEBREW_GITHUB_API_TOKEN
+│   └── SIFI_OPEN_AI
+├── S3/
+│   ├── S3KEY
+│   └── S3SECRET
+└── apps/
+    └── Parallels
+```
+
+Rund the `sync` command, which is essentially a `git push`.
+
+```sh
+gopass sync
+```
+
+```text
+🚥 Syncing with all remotes ...
+[<root>]
+   gitfs pull and push ... OK (no changes)
+   done
+✅ All done
+```
+
+
+### On machine #2
+
+Always good to see what's in (the) store.
+
+```sh
+gopass ls
+```
+
+
+
+
 
 
 ## References
@@ -421,6 +467,12 @@ __UPDATE:__ Turns out it is doable by editing the store's filesystem directly.
 
 
 # Appendix
+
+## TODO
+
+* [`gopass mounts`](https://www.youtube.com/watch?v=EB9cW9RjiSs&t=601s)
+
+
 
 ## Issue Triage
 
