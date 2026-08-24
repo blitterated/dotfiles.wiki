@@ -649,3 +649,87 @@ AIis5uchJu1CyJa22MySn3ez38locKPumpzUpIQ
 #### References
 
 * [Pablo Brasero Moreno - WARNING: server ‘gpg-agent’ is older than us](https://blog.pablobm.com/2017/05/30/warning-server-gpg-agent-is-older-than-us/)
+
+
+### Triage "gpg: Note: database_open 134217901 waiting for lock (held by 5217)"
+
+Tried to run `cz apply` after a hard reset from a kernel panic. Some `gpg` lock files were left behing and needed to be deleted.
+
+```sh
+cz apply
+```
+
+```text
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: keydb_search failed: Operation timed out
+gpg: public key decryption failed: No secret key
+gpg: decryption failed: No secret key
+❌ Decryption failed: exit status 2
+```
+
+It can be replicated directly with `gpg` itself.
+
+```sh
+gpg --list-secret-keys --keyid-format=long
+```
+
+```text
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: Note: database_open 134217901 waiting for lock (held by 5217) ...
+gpg: keydb_search_first failed: Operation timed out
+```
+
+Look for lingering lock files.
+
+```sh
+find ~/.gnupg -name "*.lock"
+```
+
+```text
+/Users/pete/.gnupg/public-keys.d/pubring.db.lock
+```
+
+```sh
+find ~/.gnupg -name ".#*"
+```
+
+```text
+/Users/pete/.gnupg/public-keys.d/.#lk0x0000000102b244d0.petes-MBP.5217
+```
+
+Remove the lock files.
+
+```sh
+find ~/.gnupg -name "*.lock" -delete
+find ~/.gnupg -name ".#*" -delete
+```
+
+Restart related services.
+
+```sh
+gpgconf --kill gpg-agent
+gpgconf --kill keyboxd
+```
+
+Verify the fix.
+
+```sh
+gpg --list-secret-keys --keyid-format=long
+```
+
+```text
+[keyboxd]
+---------
+sec   rot13/A1B2C3B00B53F210 2026-01-18 [SC] [expires: 2031-01-17]
+      57F6BC39F53CC7323F21067EAC7DC3AC66935FF2
+uid                 [ultimate] Pete Young (Blitterated) <blitterated@proton.me>
+ssb   rot13/F23F102642D83BC9 2026-01-18 [E] [expires: 2031-01-17]
+      69BCB44EFF6672D19D62C9A380965D8097174736
+```
